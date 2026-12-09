@@ -329,7 +329,11 @@ export function CropWorkbenchModal({
 
   if (!open) return null;
 
-  const rankLabels = isZh ? ['普通', '良', '特优(紫)', '特等(金)'] : ['Normal', 'Good', 'Purple', 'Gold'];
+  const rankLabels = isJa
+    ? ['通常', '良', '特優(紫)', '特等(金)']
+    : isZh
+      ? ['普通', '良', '特优(紫)', '特等(金)']
+      : ['Normal', 'Good', 'Purple', 'Gold'];
 
   return createPortal(
     <div
@@ -996,7 +1000,7 @@ export function CropWorkbenchModal({
                           {t('cropWorkbench.tierOption', {
                             bags: tr.bags,
                             score: tr.scoreBar,
-                            time: formatDuration(tr.minutes, isZh),
+                            time: formatDuration(tr.minutes, isZh, isJa),
                           })}
                         </option>
                       ))}
@@ -1023,7 +1027,7 @@ export function CropWorkbenchModal({
                           {t('cropWorkbench.fermentTimeLabel')}
                         </p>
                         <p className="mt-0.5 text-base font-bold text-text-primary tabular-nums">
-                          {formatDuration(blendEval.fermentMinutes, isZh)}
+                          {formatDuration(blendEval.fermentMinutes, isZh, isJa)}
                         </p>
                       </div>
                       <div className="rounded-xl border border-border/70 bg-bg-secondary/75 px-3 py-2.5">

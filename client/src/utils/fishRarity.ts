@@ -6,6 +6,8 @@
  * - 未来新版本新增鱼种的运行时起鱼品质回退（来自统计账本记录的 `fish_rarity`）。
  */
 
+import i18n from '@/i18n';
+
 export type FishRarity = 'gold' | 'purple' | 'normal';
 
 const GOLD_FISH_NAMES = new Set<string>([
@@ -273,15 +275,33 @@ export function countFishMapByRarity(
   return { gold, purple, normal };
 }
 
+export function isJaLocale(lang?: string): boolean {
+  return (lang ?? i18n.language ?? 'ja-JP').toLowerCase().startsWith('ja');
+}
+
 export function formatFishSelectOption(
   name: string,
   total: number,
   recordedRarity?: string | null,
+  lang?: string,
 ): string {
+  const isJa = isJaLocale(lang);
   const rarity = getFishRarity(name, recordedRarity);
   const prefix = rarity === 'gold' ? '【金】' : rarity === 'purple' ? '【紫】' : '';
-  const compact = total >= 10000 ? `${(total / 10000).toFixed(1)}w` : total.toLocaleString('zh-CN');
-  return `${prefix}${name}（累计 ${compact}）`;
+  const compact =
+    total >= 10000
+      ? isJa
+        ? `${(total / 10000).toFixed(1)}万`
+        : `${(total / 10000).toFixed(1)}w`
+      : total.toLocaleString(isJa ? 'ja-JP' : 'zh-CN');
+  return isJa ? `${prefix}${name}（累計 ${compact}）` : `${prefix}${name}（累计 ${compact}）`;
+}
+
+export function getFishRarityLabel(rarity: Exclude<FishRarity, 'normal'>, lang?: string): string {
+  if (isJaLocale(lang)) {
+    return rarity === 'gold' ? '金レア' : '紫レア';
+  }
+  return FISH_RARITY_META[rarity].label;
 }
 
 export const FISH_RARITY_META: Record<

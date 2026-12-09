@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import clsx from 'clsx';
@@ -24,7 +25,7 @@ import {
   FishRarityBadge,
   formatDateTime,
   formatDuration,
-  MODE_META,
+  getModeMeta,
   RadiantBadge,
   type FishingMode,
   type FishingStatsResponse,
@@ -33,6 +34,7 @@ import {
   countFishMapByRarity,
   FISH_RARITY_META,
   getFishRarity,
+  isJaLocale,
   raritySortRank,
   type FishRarity,
 } from '@/utils/fishRarity';
@@ -50,6 +52,9 @@ function companionDays(firstIso?: string | null, activeDaysCount = 0): number {
 }
 
 export function TaskStatsPage({ onClose }: { onClose: () => void }) {
+  const { i18n } = useTranslation();
+  const isJa = isJaLocale(i18n.language);
+  const numLocale = isJa ? 'ja-JP' : 'zh-CN';
   const anyTaskRunning = useAppStore((state) => state.instances.some((inst) => inst.isRunning));
   const assistRunning = useExplorationStore((state) => state.enabled && state.status === 'running');
   const liveActive = anyTaskRunning || assistRunning;
@@ -86,13 +91,13 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
         : await apiPost<FishingStatsResponse>('/fishing-stats/clear', {});
       setData(res);
       setError('');
-      toast.success('已清空本地钓鱼统计');
+      toast.success(isJa ? 'ローカル釣り統計をクリアしました' : '已清空本地钓鱼统计');
     } catch (err) {
-      toast.error(`清空失败：${String(err)}`);
+      toast.error(isJa ? `クリアに失敗しました：${String(err)}` : `清空失败：${String(err)}`);
     } finally {
       setClearing(false);
     }
-  }, []);
+  }, [isJa]);
 
   useEffect(() => {
     void loadStats();
@@ -233,7 +238,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
       const rareCounts = modeRarityTotals[mode] ?? { gold: 0, purple: 0 };
       return {
         mode,
-        meta: MODE_META[mode],
+        meta: getModeMeta(mode, i18n.language),
         record: rec,
         goldQuality: Math.max(rareCounts.gold, rec.gold_rarity_catches ?? 0),
         purpleQuality: Math.max(rareCounts.purple, rec.purple_catches ?? 0),
@@ -241,7 +246,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
         goldRate: rec.catches > 0 ? Math.round((rec.gold_catches / rec.catches) * 100) : 0,
       };
     });
-  }, [modeRarityTotals, totals?.by_mode]);
+  }, [i18n.language, modeRarityTotals, totals?.by_mode]);
 
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden bg-bg-primary text-text-primary">
@@ -251,30 +256,37 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="返回主界面"
+            aria-label={isJa ? 'メイン画面に戻る' : '返回主界面'}
             className="rounded-lg p-1.5 hover:bg-bg-hover"
           >
             <ArrowLeft className="h-5 w-5 text-text-secondary" />
           </button>
           <BarChart3 className="h-5 w-5 text-accent" />
-          <h1 className="text-base font-semibold text-text-primary">运行统计与渔获日报</h1>
+          <h1 className="text-base font-semibold text-text-primary">
+            {isJa ? '実行統計・釣果日報' : '运行统计与渔获日报'}
+          </h1>
           {liveActive && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              实时同步中
+              {isJa ? 'リアルタイム同期中' : '实时同步中'}
             </span>
           )}
         </div>
         <div className="flex items-center gap-2">
           <Segmented
-            label="统计视图"
+            label={isJa ? '統計ビュー' : '统计视图'}
             value={activeTab}
             onChange={setActiveTab}
             options={
-              [
-                ['daily', '渔获日报'],
-                ['overview', '累计总览'],
-              ] as const
+              isJa
+                ? ([
+                    ['daily', '釣果日報'],
+                    ['overview', '累計サマリー'],
+                  ] as const)
+                : ([
+                    ['daily', '渔获日报'],
+                    ['overview', '累计总览'],
+                  ] as const)
             }
           />
           {activeTab === 'overview' && (
@@ -284,7 +296,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg-primary px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-hover"
             >
               <RefreshCw className={clsx('h-3.5 w-3.5', loading && 'animate-spin')} />
-              <span>刷新</span>
+              <span>{isJa ? '更新' : '刷新'}</span>
             </button>
           )}
         </div>
@@ -310,36 +322,40 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               <div className="rounded-xl border border-border bg-bg-secondary p-4">
                 <div className="flex items-center gap-2 text-xs text-text-muted">
                   <Fish className="h-4 w-4 text-accent" />
-                  <span>累计钓获总数</span>
+                  <span>{isJa ? '累計釣果数' : '累计钓获总数'}</span>
                 </div>
                 <div className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-                  {totalCatches.toLocaleString('zh-CN')}{' '}
-                  <span className="text-sm font-normal text-text-secondary">条</span>
+                  {totalCatches.toLocaleString(numLocale)}{' '}
+                  <span className="text-sm font-normal text-text-secondary">
+                    {isJa ? '匹' : '条'}
+                  </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
                   <span className={clsx('font-medium', FISH_RARITY_META.gold.textClass)}>
-                    金色 {raritySummary.goldCount.toLocaleString('zh-CN')}
+                    {isJa ? '金' : '金色'} {raritySummary.goldCount.toLocaleString(numLocale)}
                   </span>
                   <span>·</span>
                   <span className={clsx('font-medium', FISH_RARITY_META.purple.textClass)}>
-                    紫色 {raritySummary.purpleCount.toLocaleString('zh-CN')}
+                    {isJa ? '紫' : '紫色'} {raritySummary.purpleCount.toLocaleString(numLocale)}
                   </span>
                   <span>·</span>
                   <span className="font-medium text-fuchsia-700 dark:text-fuchsia-300">
-                    焕彩 {totalRadiant.toLocaleString('zh-CN')}
+                    {isJa ? 'シャイニー' : '焕彩'} {totalRadiant.toLocaleString(numLocale)}
                   </span>
                   {totalGold > 0 && (
                     <>
                       <span>·</span>
                       <span>
-                        金边 {totalGold.toLocaleString('zh-CN')}（{goldRate}%）
+                        {isJa ? '金枠' : '金边'} {totalGold.toLocaleString(numLocale)}（{goldRate}%）
                       </span>
                     </>
                   )}
                   {totalNew > 0 && (
                     <>
                       <span>·</span>
-                      <span>新图鉴 {totalNew}</span>
+                      <span>
+                        {isJa ? '新図鑑' : '新图鉴'} {totalNew}
+                      </span>
                     </>
                   )}
                 </div>
@@ -348,56 +364,74 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               <div className="rounded-xl border border-border bg-bg-secondary p-4">
                 <div className="flex items-center gap-2 text-xs text-text-muted">
                   <Clock className="h-4 w-4 text-accent" />
-                  <span>累计垂钓时长与效率</span>
+                  <span>{isJa ? '累計釣り時間・効率' : '累计垂钓时长与效率'}</span>
                 </div>
                 <div className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-                  {formatDuration(totalDuration)}
+                  {formatDuration(totalDuration, i18n.language)}
                 </div>
                 <div className="mt-1 text-xs text-text-muted">
                   {avgCph > 0
-                    ? `平均 ${avgCph} 条/时 · 单轮最佳 ${bestCph > 0 ? `${bestCph} 条/时` : '—'}`
-                    : '累计时长随垂钓自动汇总'}
+                    ? isJa
+                      ? `平均 ${avgCph} 匹/時 · 最高 ${bestCph > 0 ? `${bestCph} 匹/時` : '—'}`
+                      : `平均 ${avgCph} 条/时 · 单轮最佳 ${bestCph > 0 ? `${bestCph} 条/时` : '—'}`
+                    : isJa
+                      ? '釣りを行うと累計時間が自動で集計されます'
+                      : '累计时长随垂钓自动汇总'}
                 </div>
               </div>
 
               <div className="rounded-xl border border-border bg-bg-secondary p-4">
                 <div className="flex items-center gap-2 text-xs text-text-muted">
                   <CalendarHeart className="h-4 w-4 text-accent" />
-                  <span>相伴与垂钓场次</span>
+                  <span>{isJa ? '記録日数・釣り回数' : '相伴与垂钓场次'}</span>
                 </div>
                 <div className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-                  {totalSessions.toLocaleString('zh-CN')}{' '}
-                  <span className="text-sm font-normal text-text-secondary">次垂钓</span>
+                  {totalSessions.toLocaleString(numLocale)}{' '}
+                  <span className="text-sm font-normal text-text-secondary">
+                    {isJa ? '回' : '次垂钓'}
+                  </span>
                 </div>
                 <div className="mt-1 text-xs text-text-muted">
                   {activeDays > 0
-                    ? `已记录 ${daysWithUser} 天（活跃 ${activeDays} 天）· 综合收竿率 ${catchRate}%`
-                    : '开始钓鱼后自动记录里程碑'}
+                    ? isJa
+                      ? `記録 ${daysWithUser} 日（活動 ${activeDays} 日）· 釣上率 ${catchRate}%`
+                      : `已记录 ${daysWithUser} 天（活跃 ${activeDays} 天）· 综合收竿率 ${catchRate}%`
+                    : isJa
+                      ? '釣りを開始するとマイルストーンが記録されます'
+                      : '开始钓鱼后自动记录里程碑'}
                 </div>
               </div>
 
               <div className="rounded-xl border border-border bg-bg-secondary p-4">
                 <div className="flex items-center gap-2 text-xs text-text-muted">
                   <Award className="h-4 w-4 text-accent" />
-                  <span>已识别鱼种收藏</span>
+                  <span>{isJa ? '認識済み魚種コレクション' : '已识别鱼种收藏'}</span>
                 </div>
                 <div className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
                   {Object.keys(totals?.fish ?? {}).length}{' '}
-                  <span className="text-sm font-normal text-text-secondary">种</span>
+                  <span className="text-sm font-normal text-text-secondary">
+                    {isJa ? '種' : '种'}
+                  </span>
                 </div>
                 <div className="mt-1 text-xs text-text-muted">
                   {namedTotal > 0 ? (
                     <span className="inline-flex flex-wrap items-center gap-x-1.5">
                       <span className={clsx('font-medium', FISH_RARITY_META.gold.textClass)}>
-                        金色 {raritySummary.goldSpecies} 种
+                        {isJa ? `金 ${raritySummary.goldSpecies} 種` : `金色 ${raritySummary.goldSpecies} 种`}
                       </span>
                       <span>·</span>
                       <span className={clsx('font-medium', FISH_RARITY_META.purple.textClass)}>
-                        紫色 {raritySummary.purpleSpecies} 种
+                        {isJa ? `紫 ${raritySummary.purpleSpecies} 種` : `紫色 ${raritySummary.purpleSpecies} 种`}
                       </span>
                       <span>·</span>
-                      <span>已识 {namedTotal.toLocaleString('zh-CN')} 条</span>
+                      <span>
+                        {isJa
+                          ? `認識済み ${namedTotal.toLocaleString(numLocale)} 匹`
+                          : `已识 ${namedTotal.toLocaleString('zh-CN')} 条`}
+                      </span>
                     </span>
+                  ) : isJa ? (
+                    '魚名認識を有効にすると自動で集計されます'
                   ) : (
                     '开启鱼名识别后自动汇总全鱼种排行'
                   )}
@@ -409,9 +443,13 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             <div className="rounded-xl border border-border bg-bg-secondary p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-text-primary">全周期鱼种排行榜</h2>
+                  <h2 className="text-sm font-semibold text-text-primary">
+                    {isJa ? '全期間 魚種ランキング' : '全周期鱼种排行榜'}
+                  </h2>
                   <p className="mt-0.5 text-xs text-text-muted">
-                    统计全部钓鱼模式（含常驻辅助自动提竿）累计识别到的鱼类数量与占比，并高亮紫色与金色品质鱼种。
+                    {isJa
+                      ? '全釣りモード（常駐アシスト含む）で認識した魚種ごとの累計数と割合を集計し、紫・金レアを強調表示します。'
+                      : '统计全部钓鱼模式（含常驻辅助自动提竿）累计识别到的鱼类数量与占比，并高亮紫色与金色品质鱼种。'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -421,48 +459,68 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                       type="text"
                       value={speciesQuery}
                       onChange={(e) => setSpeciesQuery(e.target.value)}
-                      placeholder="搜索鱼名…"
+                      placeholder={isJa ? '魚名で検索…' : '搜索鱼名…'}
                       className="w-36 rounded-lg border border-border bg-bg-primary py-1 pl-8 pr-2.5 text-xs text-text-primary outline-none focus:border-accent"
                     />
                   </div>
                   <Segmented
-                    label="品质筛选"
+                    label={isJa ? 'レア度フィルター' : '品质筛选'}
                     value={speciesRarityFilter}
                     onChange={setSpeciesRarityFilter}
                     options={
-                      [
-                        ['all', '全部'],
-                        ['rare', '紫·金'],
-                        ['gold', '金色'],
-                        ['purple', '紫色'],
-                        ['radiant', '焕彩'],
-                      ] as const
+                      isJa
+                        ? ([
+                            ['all', 'すべて'],
+                            ['rare', '紫・金'],
+                            ['gold', '金'],
+                            ['purple', '紫'],
+                            ['radiant', 'シャイニー'],
+                          ] as const)
+                        : ([
+                            ['all', '全部'],
+                            ['rare', '紫·金'],
+                            ['gold', '金色'],
+                            ['purple', '紫色'],
+                            ['radiant', '焕彩'],
+                          ] as const)
                     }
                   />
                   <Segmented
-                    label="鱼种排序"
+                    label={isJa ? '並び替え' : '鱼种排序'}
                     value={speciesSort}
                     onChange={setSpeciesSort}
                     options={
-                      [
-                        ['count', '按数量'],
-                        ['rarity', '按品质'],
-                        ['recent', '按最近'],
-                      ] as const
+                      isJa
+                        ? ([
+                            ['count', '数順'],
+                            ['rarity', 'レア順'],
+                            ['recent', '新着順'],
+                          ] as const)
+                        : ([
+                            ['count', '按数量'],
+                            ['rarity', '按品质'],
+                            ['recent', '按最近'],
+                          ] as const)
                     }
                   />
                 </div>
               </div>
 
               {loading && !data ? (
-                <div className="py-10 text-center text-sm text-text-muted">正在读取统计数据…</div>
+                <div className="py-10 text-center text-sm text-text-muted">
+                  {isJa ? '統計データを読み込み中…' : '正在读取统计数据…'}
+                </div>
               ) : speciesRows.length === 0 ? (
                 <div className="mt-4 rounded-lg border border-dashed border-border bg-bg-primary/40 p-6 text-center text-xs text-text-muted">
                   <Sparkles className="mx-auto mb-2 h-6 w-6 text-text-muted/60" />
                   <p>
                     {speciesQuery || speciesRarityFilter !== 'all'
-                      ? '当前搜索或品质筛选条件下暂无匹配的鱼种记录。'
-                      : '暂无鱼种统计记录。开始钓鱼后，这里会自动累计每种鱼的钓获数量与最近钓获时间。'}
+                      ? isJa
+                        ? '検索またはフィルター条件に一致する魚種記録がありません。'
+                        : '当前搜索或品质筛选条件下暂无匹配的鱼种记录。'
+                      : isJa
+                        ? '魚種統計の記録がまだありません。釣りを開始すると、魚種ごとの累計数と最新釣獲時刻が自動で記録されます。'
+                        : '暂无鱼种统计记录。开始钓鱼后，这里会自动累计每种鱼的钓获数量与最近钓获时间。'}
                   </p>
                 </div>
               ) : (
@@ -500,12 +558,13 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                                   rareMeta ? rareMeta.countClass : 'font-semibold text-accent'
                                 }
                               >
-                                {row.count.toLocaleString('zh-CN')}
+                                {row.count.toLocaleString(numLocale)}
                               </strong>{' '}
-                              条（{sharePct}%）
+                              {isJa ? `匹（${sharePct}%）` : `条（${sharePct}%）`}
                             </span>
                             <span className="text-text-muted">
-                              最近：{formatDateTime(row.lastCaughtAt)}
+                              {isJa ? '最新：' : '最近：'}
+                              {formatDateTime(row.lastCaughtAt, i18n.language)}
                             </span>
                           </div>
                         </div>
@@ -529,14 +588,19 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             <div className="rounded-xl border border-border bg-bg-secondary p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-text-primary">各钓鱼模式统计对比</h2>
+                  <h2 className="text-sm font-semibold text-text-primary">
+                    {isJa ? '釣りモード別 統計比較' : '各钓鱼模式统计对比'}
+                  </h2>
                   <p className="mt-0.5 text-xs text-text-muted">
-                    对比定点、海岸巡逻、星空街市绕桥与常驻自动提竿的累计渔获、紫金品质产出与单位时间效率。
+                    {isJa
+                      ? '定点釣り・海岸巡回・橋巡回釣り・常駐自動釣り上げの累計釣果、レア釣果、時間あたり効率を比較します。'
+                      : '对比定点、海岸巡逻、星空街市绕桥与常驻自动提竿的累计渔获、紫金品质产出与单位时间效率。'}
                   </p>
                 </div>
                 {totals?.first_recorded_at && (
                   <span className="text-xs text-text-muted">
-                    首次记录：{formatDateTime(totals.first_recorded_at)}
+                    {isJa ? '初回記録：' : '首次记录：'}
+                    {formatDateTime(totals.first_recorded_at, i18n.language)}
                   </span>
                 )}
               </div>
@@ -555,43 +619,51 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                           </span>
                           <span className="font-medium text-text-primary">{meta.label}</span>
                           <span className="rounded-md bg-bg-tertiary px-2 py-0.5 text-xs tabular-nums text-text-secondary">
-                            {record.sessions} 次
+                            {record.sessions} {isJa ? '回' : '次'}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-text-muted">{meta.desc}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-text-secondary">
                         <span>
-                          钓获{' '}
+                          {isJa ? '釣果' : '钓获'}{' '}
                           <strong className="font-semibold text-accent">
-                            {record.catches.toLocaleString('zh-CN')}
+                            {record.catches.toLocaleString(numLocale)}
                           </strong>{' '}
-                          条
+                          {isJa ? '匹' : '条'}
                         </span>
                         {goldQuality > 0 && (
                           <span className={clsx('font-medium', FISH_RARITY_META.gold.textClass)}>
-                            金色 {goldQuality.toLocaleString('zh-CN')}
+                            {isJa ? '金' : '金色'} {goldQuality.toLocaleString(numLocale)}
                           </span>
                         )}
                         {purpleQuality > 0 && (
                           <span className={clsx('font-medium', FISH_RARITY_META.purple.textClass)}>
-                            紫色 {purpleQuality.toLocaleString('zh-CN')}
+                            {isJa ? '紫' : '紫色'} {purpleQuality.toLocaleString(numLocale)}
                           </span>
                         )}
                         {(record.radiant_catches ?? 0) > 0 && (
                           <span className="font-medium text-fuchsia-700 dark:text-fuchsia-300">
-                            焕彩 {record.radiant_catches!.toLocaleString('zh-CN')}
+                            {isJa ? 'シャイニー' : '焕彩'}{' '}
+                            {record.radiant_catches!.toLocaleString(numLocale)}
                           </span>
                         )}
                         {record.gold_catches > 0 && (
                           <span className="font-medium text-amber-700 dark:text-amber-300">
-                            金边 {record.gold_catches}（{modeGoldRate}%）
+                            {isJa ? '金枠' : '金边'} {record.gold_catches}（{modeGoldRate}%）
                           </span>
                         )}
-                        {cph > 0 && <span>{cph} 条/小时</span>}
-                        <span>耗时 {formatDuration(record.duration_secs)}</span>
+                        {cph > 0 && (
+                          <span>
+                            {cph} {isJa ? '匹/時間' : '条/小时'}
+                          </span>
+                        )}
+                        <span>
+                          {isJa ? '所要' : '耗时'} {formatDuration(record.duration_secs, i18n.language)}
+                        </span>
                         <span className="text-text-muted">
-                          最近：{formatDateTime(record.last_run_at)}
+                          {isJa ? '最新：' : '最近：'}
+                          {formatDateTime(record.last_run_at, i18n.language)}
                         </span>
                       </div>
                     </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import {
   CalendarDays,
@@ -18,6 +19,8 @@ import {
   FISH_RARITY_META,
   formatFishSelectOption,
   getFishRarity,
+  getFishRarityLabel,
+  isJaLocale,
   raritySortRank,
   type FishRarity,
 } from '@/utils/fishRarity';
@@ -130,13 +133,17 @@ export interface FishingTotals {
 }
 
 export function RadiantBadge({ count }: { count?: number }) {
+  const { i18n } = useTranslation();
+  const isJa = isJaLocale(i18n.language);
   if (count !== undefined && count <= 0) return null;
+  const label = isJa ? 'シャイニー' : '焕彩';
+  const titleLabel = isJa ? 'シャイニー個体' : '焕彩个体';
   return (
     <span
-      title={count && count > 1 ? `焕彩个体 ×${count}` : '焕彩个体'}
+      title={count && count > 1 ? `${titleLabel} ×${count}` : titleLabel}
       className="inline-flex shrink-0 items-center rounded border border-fuchsia-400/40 bg-gradient-to-r from-fuchsia-500/18 via-sky-500/18 to-amber-400/18 px-1 py-0.5 text-[10px] font-bold leading-none text-fuchsia-700 dark:text-fuchsia-300"
     >
-      {count && count > 1 ? `焕彩 ×${count}` : '焕彩'}
+      {count && count > 1 ? `${label} ×${count}` : label}
     </span>
   );
 }
@@ -148,17 +155,19 @@ export function FishRarityBadge({
   rarity: FishRarity;
   verbose?: boolean;
 }) {
+  const { i18n } = useTranslation();
   if (rarity === 'normal') return null;
   const meta = FISH_RARITY_META[rarity];
+  const label = getFishRarityLabel(rarity, i18n.language);
   return (
     <span
-      title={meta.label}
+      title={label}
       className={clsx(
         'inline-flex shrink-0 items-center rounded px-1 py-0.5 text-[10px] font-bold leading-none',
         meta.badgeClass,
       )}
     >
-      {verbose ? meta.label : meta.short}
+      {verbose ? label : meta.short}
     </span>
   );
 }
@@ -182,6 +191,40 @@ export interface FishingStatsResponse {
     totals?: FishingTotals;
     days: Record<string, FishingDayDoc>;
   };
+}
+
+export const MODE_META_JA: Record<
+  FishingMode,
+  { label: string; shortLabel: string; desc: string; tone: string }
+> = {
+  spot: {
+    label: '定点自動釣り',
+    shortLabel: '定点釣り',
+    desc: 'その場でキャスティングし、魚影狙い・赤ライン回避で自動釣り上げ',
+    tone: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  },
+  coastal: {
+    label: '海岸巡回自動釣り',
+    shortLabel: '海岸巡回',
+    desc: '海岸沿いを自動巡回して魚影を探し、狙い撃ちで連続釣り',
+    tone: 'bg-accent/15 text-accent',
+  },
+  bazaar_bridge: {
+    label: 'スターマーケット橋巡回釣り',
+    shortLabel: '橋巡回釣り',
+    desc: 'アーチ橋の4ポイントを自動巡回し、競合回避しながら連続釣り',
+    tone: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+  },
+  assist: {
+    label: '常駐アシスト自動釣り上げ',
+    shortLabel: '常駐釣り上げ',
+    desc: '手動キャスティング中にアタリを自動検出・ライン制御して釣果を記録',
+    tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  },
+};
+
+export function getModeMeta(mode: FishingMode, lang?: string) {
+  return isJaLocale(lang) ? MODE_META_JA[mode] : MODE_META[mode];
 }
 
 export const MODE_META: Record<
@@ -214,27 +257,29 @@ export const MODE_META: Record<
   },
 };
 
-export function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number, lang?: string): string {
+  const isJa = isJaLocale(lang);
   const safe = Math.max(0, Math.round(seconds));
-  if (safe < 60) return `${safe} 秒`;
+  if (safe < 60) return `${safe} ${isJa ? '秒' : '秒'}`;
   const hours = Math.floor(safe / 3600);
   const minutes = Math.max(1, Math.round((safe % 3600) / 60));
-  if (hours === 0) return `${minutes} 分钟`;
-  return `${hours} 小时 ${minutes} 分钟`;
+  if (hours === 0) return isJa ? `${minutes} 分` : `${minutes} 分钟`;
+  return isJa ? `${hours} 時間 ${minutes} 分` : `${hours} 小时 ${minutes} 分钟`;
 }
 
-export function formatTimeOnly(iso?: string | null): string {
+export function formatTimeOnly(iso?: string | null, lang?: string): string {
   if (!iso) return '--:--:--';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso.slice(11, 19) || iso;
-  return date.toLocaleTimeString('zh-CN', { hour12: false });
+  return date.toLocaleTimeString(isJaLocale(lang) ? 'ja-JP' : 'zh-CN', { hour12: false });
 }
 
-export function formatDateTime(iso?: string | null): string {
-  if (!iso) return '暂无记录';
+export function formatDateTime(iso?: string | null, lang?: string): string {
+  const isJa = isJaLocale(lang);
+  if (!iso) return isJa ? '記録なし' : '暂无记录';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString('zh-CN', { hour12: false });
+  return date.toLocaleString(isJa ? 'ja-JP' : 'zh-CN', { hour12: false });
 }
 
 export function calcCatchesPerHour(catches: number, durationSecs: number): number {
@@ -245,7 +290,8 @@ export function calcCatchesPerHour(catches: number, durationSecs: number): numbe
 type ChartMetric = 'catches' | 'rare' | 'duration' | 'rate';
 type ModeFilter = 'all' | FishingMode;
 
-const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEKDAYS_ZH = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEKDAYS_JA = ['月', '火', '水', '木', '金', '土', '日'];
 
 function monthDaysList(monthKey: string): string[] {
   const [y, m] = monthKey.split('-').map(Number);
@@ -260,14 +306,14 @@ function shiftMonth(monthKey: string, delta: number): string {
   return d.toISOString().slice(0, 7);
 }
 
-function formatMonthLabel(monthKey: string): string {
+function formatMonthLabel(monthKey: string, isJa = false): string {
   const [y, m] = monthKey.split('-').map(Number);
-  return `${y} 年 ${m} 月`;
+  return isJa ? `${y}年${m}月` : `${y} 年 ${m} 月`;
 }
 
-function formatCompactCount(val: number): string {
-  if (val >= 10000) return `${(val / 10000).toFixed(1)}w`;
-  return val.toLocaleString('zh-CN');
+function formatCompactCount(val: number, isJa = false): string {
+  if (val >= 10000) return isJa ? `${(val / 10000).toFixed(1)}万` : `${(val / 10000).toFixed(1)}w`;
+  return val.toLocaleString(isJa ? 'ja-JP' : 'zh-CN');
 }
 
 function dayRarityCounts(
@@ -319,6 +365,10 @@ export function FishingReportPanel({
   onClear: () => Promise<void>;
   clearing: boolean;
 }) {
+  const { i18n } = useTranslation();
+  const isJa = isJaLocale(i18n.language);
+  const numLocale = isJa ? 'ja-JP' : 'zh-CN';
+  const weekdays = isJa ? WEEKDAYS_JA : WEEKDAYS_ZH;
   const todayKey = petitServerDayKey();
   const daysMap = data?.stats?.days ?? {};
   const availableDayKeys = useMemo(() => Object.keys(daysMap).sort(), [daysMap]);
@@ -514,9 +564,13 @@ export function FishingReportPanel({
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-bg-secondary px-4 py-3">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-accent" />
-          <span className="text-sm font-semibold text-text-primary">渔获日报</span>
+          <span className="text-sm font-semibold text-text-primary">
+            {isJa ? '釣果日報' : '渔获日报'}
+          </span>
           <span className="hidden text-xs text-text-muted sm:inline">
-            按游戏日（06:00 刷新）按天汇总钓鱼效率与鱼种产出
+            {isJa
+              ? 'ゲーム内日付（06:00 リセット）ごとに釣り効率と魚種別釣果を集計'
+              : '按游戏日（06:00 刷新）按天汇总钓鱼效率与鱼种产出'}
           </span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -524,18 +578,18 @@ export function FishingReportPanel({
             <button
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonth(prev, -1))}
-              aria-label="上个月"
+              aria-label={isJa ? '前の月' : '上个月'}
               className="rounded-l-lg p-1.5 text-text-secondary hover:bg-bg-hover"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
             <span className="min-w-24 px-2 text-center text-xs font-medium tabular-nums text-text-primary">
-              {formatMonthLabel(monthKey)}
+              {formatMonthLabel(monthKey, isJa)}
             </span>
             <button
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonth(prev, 1))}
-              aria-label="下个月"
+              aria-label={isJa ? '次の月' : '下个月'}
               className="rounded-r-lg p-1.5 text-text-secondary hover:bg-bg-hover"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -549,7 +603,7 @@ export function FishingReportPanel({
             }}
             className="rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
           >
-            今天
+            {isJa ? '今日' : '今天'}
           </button>
           {latestRecordedDay && latestRecordedDay !== selectedDay && (
             <button
@@ -560,28 +614,28 @@ export function FishingReportPanel({
               }}
               className="rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
             >
-              最近记录
+              {isJa ? '最新の記録' : '最近记录'}
             </button>
           )}
           <button
             type="button"
             onClick={handleExportJson}
             disabled={!availableDayKeys.length}
-            title="导出本地钓鱼统计 JSON"
+            title={isJa ? 'ローカル釣り統計を JSON で書き出し' : '导出本地钓鱼统计 JSON'}
             className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>导出</span>
+            <span>{isJa ? '書き出し' : '导出'}</span>
           </button>
           <button
             type="button"
             onClick={() => setClearConfirmOpen(true)}
             disabled={clearing || !availableDayKeys.length}
-            title="清空本地钓鱼统计"
+            title={isJa ? 'ローカル釣り統計をクリア' : '清空本地钓鱼统计'}
             className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:border-error/40 hover:text-error disabled:opacity-40"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>清空</span>
+            <span>{isJa ? 'クリア' : '清空'}</span>
           </button>
           <button
             type="button"
@@ -590,80 +644,104 @@ export function FishingReportPanel({
             className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover disabled:opacity-50"
           >
             <RefreshCw className={clsx('h-3.5 w-3.5', loading && 'animate-spin')} />
-            <span>刷新</span>
+            <span>{isJa ? '更新' : '刷新'}</span>
           </button>
         </div>
       </div>
 
       {error && (
         <div className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
-          渔获统计读取失败：{error}
+          {isJa ? `釣果統計の読み込みに失敗しました：${error}` : `渔获统计读取失败：${error}`}
         </div>
       )}
 
       {/* 本月核心指标卡片 */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="本月钓获总数"
+          label={isJa ? '今月の総釣果' : '本月钓获总数'}
           value={
             <>
-              {monthTotals.catches.toLocaleString('zh-CN')}{' '}
-              <span className="text-xs font-normal text-text-secondary">条</span>
+              {monthTotals.catches.toLocaleString(numLocale)}{' '}
+              <span className="text-xs font-normal text-text-secondary">
+                {isJa ? '匹' : '条'}
+              </span>
             </>
           }
           detail={
             <span className="inline-flex flex-wrap items-center gap-x-1.5">
               <span className={clsx('font-medium', FISH_RARITY_META.gold.textClass)}>
-                金色 {monthTotals.goldQuality.toLocaleString('zh-CN')}
+                {isJa ? '金' : '金色'} {monthTotals.goldQuality.toLocaleString(numLocale)}
               </span>
               <span>·</span>
               <span className={clsx('font-medium', FISH_RARITY_META.purple.textClass)}>
-                紫色 {monthTotals.purpleQuality.toLocaleString('zh-CN')}
+                {isJa ? '紫' : '紫色'} {monthTotals.purpleQuality.toLocaleString(numLocale)}
               </span>
               <span>·</span>
               <span className="font-medium text-fuchsia-700 dark:text-fuchsia-300">
-                焕彩 {monthTotals.radiant.toLocaleString('zh-CN')}
+                {isJa ? 'シャイニー' : '焕彩'} {monthTotals.radiant.toLocaleString(numLocale)}
               </span>
               {monthTotals.gold > 0 && (
                 <>
                   <span>·</span>
-                  <span>金边 {monthTotals.gold}</span>
+                  <span>
+                    {isJa ? '金枠' : '金边'} {monthTotals.gold}
+                  </span>
                 </>
               )}
               {monthTotals.newCatches > 0 && (
                 <>
                   <span>·</span>
-                  <span>新图鉴 {monthTotals.newCatches}</span>
+                  <span>
+                    {isJa ? '新図鑑' : '新图鉴'} {monthTotals.newCatches}
+                  </span>
                 </>
               )}
             </span>
           }
         />
         <Stat
-          label="本月抛竿与成功率"
+          label={isJa ? '今月のキャスティングと成功率' : '本月抛竿与成功率'}
           value={
             <>
-              {monthTotals.casts.toLocaleString('zh-CN')}{' '}
-              <span className="text-xs font-normal text-text-secondary">竿</span>
+              {monthTotals.casts.toLocaleString(numLocale)}{' '}
+              <span className="text-xs font-normal text-text-secondary">
+                {isJa ? '回' : '竿'}
+              </span>
             </>
           }
           detail={
             monthTotals.casts > 0
-              ? `收竿率 ${monthTotals.catchRate}% · 跑鱼 ${monthTotals.escaped} · 超时 ${monthTotals.timeouts}`
-              : '本月暂无抛竿记录'
+              ? isJa
+                ? `釣上率 ${monthTotals.catchRate}% · 逃げ ${monthTotals.escaped} · タイムアウト ${monthTotals.timeouts}`
+                : `收竿率 ${monthTotals.catchRate}% · 跑鱼 ${monthTotals.escaped} · 超时 ${monthTotals.timeouts}`
+              : isJa
+                ? '今月のキャスティング記録なし'
+                : '本月暂无抛竿记录'
           }
         />
         <Stat
-          label="本月钓鱼时长与效率"
-          value={formatDuration(monthTotals.durationSecs)}
+          label={isJa ? '今月の釣り時間と効率' : '本月钓鱼时长与效率'}
+          value={formatDuration(monthTotals.durationSecs, i18n.language)}
           detail={
             monthTotals.cph > 0
-              ? `平均 ${monthTotals.cph} 条/小时 · 活跃 ${monthTotals.activeDays} 天`
-              : `本月活跃 ${monthTotals.activeDays} 天 · 进食 ${monthTotals.eats} 次`
+              ? isJa
+                ? `平均 ${monthTotals.cph} 匹/時間 · 活動 ${monthTotals.activeDays} 日`
+                : `平均 ${monthTotals.cph} 条/小时 · 活跃 ${monthTotals.activeDays} 天`
+              : isJa
+                ? `今月の活動 ${monthTotals.activeDays} 日 · 食事 ${monthTotals.eats} 回`
+                : `本月活跃 ${monthTotals.activeDays} 天 · 进食 ${monthTotals.eats} 次`
           }
         />
         <Stat
-          label={fishFilter === 'all' ? '本月高频鱼种' : `本月「${fishFilter}」`}
+          label={
+            fishFilter === 'all'
+              ? isJa
+                ? '今月の最多魚種'
+                : '本月高频鱼种'
+              : isJa
+                ? `今月の「${fishFilter}」`
+                : `本月「${fishFilter}」`
+          }
           value={
             fishFilter === 'all' ? (
               monthTotals.topSpecies ? (
@@ -680,20 +758,28 @@ export function FishingReportPanel({
                   </span>
                 </span>
               ) : (
-                <span className="text-base font-normal text-text-muted">暂无识别</span>
+                <span className="text-base font-normal text-text-muted">
+                  {isJa ? '認識なし' : '暂无识别'}
+                </span>
               )
             ) : (
               <span className="inline-flex items-center gap-1.5">
                 <FishRarityBadge rarity={getFishRarity(fishFilter, knownFishRarity[fishFilter])} />
-                <span>{monthTotals.filteredFishTotal.toLocaleString('zh-CN')}</span>
-                <span className="text-xs font-normal text-text-secondary">条</span>
+                <span>{monthTotals.filteredFishTotal.toLocaleString(numLocale)}</span>
+                <span className="text-xs font-normal text-text-secondary">
+                  {isJa ? '匹' : '条'}
+                </span>
               </span>
             )
           }
           detail={
             fishFilter === 'all'
-              ? `已累计识别 ${availableSpecies.length} 种鱼类`
-              : '点击下方鱼种标签可随时切换或取消筛选'
+              ? isJa
+                ? `累計 ${availableSpecies.length} 種の魚を認識`
+                : `已累计识别 ${availableSpecies.length} 种鱼类`
+              : isJa
+                ? '下の魚種タグをクリックして切替・解除できます'
+                : '点击下方鱼种标签可随时切换或取消筛选'
           }
         />
       </div>
@@ -702,12 +788,20 @@ export function FishingReportPanel({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)]">
         <Card
           icon={CalendarDays}
-          title={`${formatMonthLabel(monthKey)} 每日渔获`}
-          aside={<span className="text-xs text-text-muted">点击日期查看当日流水</span>}
+          title={
+            isJa
+              ? `${formatMonthLabel(monthKey, true)} 日別釣果`
+              : `${formatMonthLabel(monthKey)} 每日渔获`
+          }
+          aside={
+            <span className="text-xs text-text-muted">
+              {isJa ? '日付クリックで詳細表示' : '点击日期查看当日流水'}
+            </span>
+          }
         >
           <div className="p-3">
             <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-text-muted">
-              {WEEKDAYS.map((wd) => (
+              {weekdays.map((wd) => (
                 <div key={wd} className="py-1">
                   {wd}
                 </div>
@@ -770,7 +864,11 @@ export function FishingReportPanel({
                           {hasRadiantFish && (
                             <span
                               className="h-1.5 w-1.5 rounded-full bg-fuchsia-400"
-                              title={`当日焕彩个体 ${s!.radiant_catches} 条`}
+                              title={
+                                isJa
+                                  ? `当日のシャイニー個体 ${s!.radiant_catches} 匹`
+                                  : `当日焕彩个体 ${s!.radiant_catches} 条`
+                              }
                             />
                           )}
                           {(hasGoldFish || hasGoldShadow) && (
@@ -778,15 +876,23 @@ export function FishingReportPanel({
                               className="h-1.5 w-1.5 rounded-full bg-amber-400"
                               title={
                                 hasGoldFish
-                                  ? `当日金色品质 ${rc.gold} 条${hasGoldShadow ? ` · 金边鱼影 ${s!.gold_catches} 条` : ''}`
-                                  : `当日金边鱼影 ${s!.gold_catches} 条`
+                                  ? isJa
+                                    ? `当日の金レア ${rc.gold} 匹${hasGoldShadow ? ` · 金枠魚影 ${s!.gold_catches} 匹` : ''}`
+                                    : `当日金色品质 ${rc.gold} 条${hasGoldShadow ? ` · 金边鱼影 ${s!.gold_catches} 条` : ''}`
+                                  : isJa
+                                    ? `当日の金枠魚影 ${s!.gold_catches} 匹`
+                                    : `当日金边鱼影 ${s!.gold_catches} 条`
                               }
                             />
                           )}
                           {hasPurpleFish && (
                             <span
                               className="h-1.5 w-1.5 rounded-full bg-purple-400"
-                              title={`当日紫色品质 ${rc.purple} 条`}
+                              title={
+                                isJa
+                                  ? `当日の紫レア ${rc.purple} 匹`
+                                  : `当日紫色品质 ${rc.purple} 条`
+                              }
                             />
                           )}
                         </span>
@@ -795,10 +901,10 @@ export function FishingReportPanel({
                     <div className="truncate text-[10px] font-medium tabular-nums text-text-secondary">
                       {fishFilter !== 'all'
                         ? filteredQty > 0
-                          ? `×${formatCompactCount(filteredQty)}`
+                          ? `×${formatCompactCount(filteredQty, isJa)}`
                           : ''
                         : (s?.catches ?? 0) > 0
-                          ? `${formatCompactCount(s!.catches!)}条`
+                          ? `${formatCompactCount(s!.catches!, isJa)}${isJa ? '匹' : '条'}`
                           : hasActivity
                             ? '·'
                             : ''}
@@ -814,21 +920,32 @@ export function FishingReportPanel({
           icon={Flame}
           title={
             fishFilter !== 'all' && metric === 'catches'
-              ? `每日「${fishFilter}」产出`
-              : '每日钓获与效率趋势'
+              ? isJa
+                ? `日別「${fishFilter}」釣果`
+                : `每日「${fishFilter}」产出`
+              : isJa
+                ? '日別釣果と効率の推移'
+                : '每日钓获与效率趋势'
           }
           aside={
             <Segmented
-              label="图表指标"
+              label={isJa ? 'グラフ指標' : '图表指标'}
               value={metric}
               onChange={setMetric}
               options={
-                [
-                  ['catches', '钓获'],
-                  ['rare', '紫金'],
-                  ['duration', '时长'],
-                  ['rate', '效率'],
-                ] as const
+                isJa
+                  ? ([
+                      ['catches', '釣果'],
+                      ['rare', '紫・金'],
+                      ['duration', '時間'],
+                      ['rate', '効率'],
+                    ] as const)
+                  : ([
+                      ['catches', '钓获'],
+                      ['rare', '紫金'],
+                      ['duration', '时长'],
+                      ['rate', '效率'],
+                    ] as const)
               }
             />
           }
@@ -837,10 +954,13 @@ export function FishingReportPanel({
             <div className="mb-2 flex items-center justify-between text-xs text-text-secondary">
               <span className="tabular-nums">{activeHoverDay}</span>
               <span className="font-medium tabular-nums text-text-primary">
-                {metric === 'catches' && `${activeHoverVal.toLocaleString('zh-CN')} 条`}
+                {metric === 'catches' &&
+                  `${activeHoverVal.toLocaleString(numLocale)} ${isJa ? '匹' : '条'}`}
                 {metric === 'rare' && (
                   <span className="inline-flex items-center gap-1.5">
-                    <span>{activeHoverVal.toLocaleString('zh-CN')} 条</span>
+                    <span>
+                      {activeHoverVal.toLocaleString(numLocale)} {isJa ? '匹' : '条'}
+                    </span>
                     {activeHoverVal > 0 && (
                       <span className="text-[11px] font-normal">
                         （
@@ -856,8 +976,9 @@ export function FishingReportPanel({
                     )}
                   </span>
                 )}
-                {metric === 'duration' && `${activeHoverVal.toLocaleString('zh-CN')} 分钟`}
-                {metric === 'rate' && `${activeHoverVal} 条/小时`}
+                {metric === 'duration' &&
+                  `${activeHoverVal.toLocaleString(numLocale)} ${isJa ? '分' : '分钟'}`}
+                {metric === 'rate' && `${activeHoverVal} ${isJa ? '匹/時間' : '条/小时'}`}
               </span>
             </div>
             <div
@@ -921,13 +1042,13 @@ export function FishingReportPanel({
       {/* 选中日渔获明细与流水 */}
       <Card
         icon={Fish}
-        title={`${selectedDay} 渔获明细`}
+        title={isJa ? `${selectedDay} 釣果詳細` : `${selectedDay} 渔获明细`}
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
               <Filter className="h-3.5 w-3.5 text-text-muted" />
               <select
-                aria-label="按鱼种筛选"
+                aria-label={isJa ? '魚種で絞り込み' : '按鱼种筛选'}
                 value={fishFilter}
                 onChange={(event) => {
                   const val = event.target.value;
@@ -936,10 +1057,10 @@ export function FishingReportPanel({
                 }}
                 className="max-w-44 rounded-lg border border-border bg-bg-primary px-2.5 py-1 text-xs text-text-primary outline-none focus:border-accent"
               >
-                <option value="all">全部鱼种</option>
+                <option value="all">{isJa ? 'すべての魚種' : '全部鱼种'}</option>
                 {availableSpecies.map(([name, total]) => (
                   <option key={name} value={name}>
-                    {formatFishSelectOption(name, total, knownFishRarity[name])}
+                    {formatFishSelectOption(name, total, knownFishRarity[name], i18n.language)}
                   </option>
                 ))}
               </select>
@@ -950,7 +1071,7 @@ export function FishingReportPanel({
                 onClick={() => setFishFilter('all')}
                 className="rounded-lg border border-border bg-bg-primary px-2 py-1 text-xs text-text-secondary hover:bg-bg-hover"
               >
-                清除鱼种筛选
+                {isJa ? '絞り込み解除' : '清除鱼种筛选'}
               </button>
             )}
           </div>
@@ -959,14 +1080,21 @@ export function FishingReportPanel({
         <div className="space-y-4 p-4">
           {/* 模式筛选胶囊 */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ['all', '全部模式'],
-                ['coastal', '海岸巡逻'],
-                ['bazaar_bridge', '街市绕桥'],
-                ['spot', '定点钓鱼'],
-                ['assist', '常驻提竿'],
-              ] as const
+            {(isJa
+              ? ([
+                  ['all', 'すべて'],
+                  ['coastal', '海岸巡回'],
+                  ['bazaar_bridge', '橋巡回釣り'],
+                  ['spot', '定点釣り'],
+                  ['assist', '常駐釣り上げ'],
+                ] as const)
+              : ([
+                  ['all', '全部模式'],
+                  ['coastal', '海岸巡逻'],
+                  ['bazaar_bridge', '街市绕桥'],
+                  ['spot', '定点钓鱼'],
+                  ['assist', '常驻提竿'],
+                ] as const)
             ).map(([key, label]) => (
               <button
                 key={key}
@@ -990,7 +1118,11 @@ export function FishingReportPanel({
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-text-secondary">
                 <div className="flex items-center gap-1.5">
                   <Fish className="h-3.5 w-3.5 text-accent" />
-                  <span>当日钓获鱼种汇总（点击可筛选趋势）</span>
+                  <span>
+                    {isJa
+                      ? '当日の魚種別まとめ（クリックで推移を絞り込み）'
+                      : '当日钓获鱼种汇总（点击可筛选趋势）'}
+                  </span>
                 </div>
                 {(selectedDayRarityCounts.gold > 0 ||
                   selectedDayRarityCounts.purple > 0 ||
@@ -998,7 +1130,9 @@ export function FishingReportPanel({
                   <div className="flex items-center gap-1.5 text-[11px] tabular-nums">
                     {(selectedDoc?.summary?.radiant_catches ?? 0) > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-md border border-fuchsia-400/40 bg-gradient-to-r from-fuchsia-500/18 via-sky-500/18 to-amber-400/18 px-1.5 py-0.5 font-semibold text-fuchsia-700 dark:text-fuchsia-300">
-                        焕彩 {selectedDoc!.summary!.radiant_catches!.toLocaleString('zh-CN')} 条
+                        {isJa ? 'シャイニー' : '焕彩'}{' '}
+                        {selectedDoc!.summary!.radiant_catches!.toLocaleString(numLocale)}{' '}
+                        {isJa ? '匹' : '条'}
                       </span>
                     )}
                     {selectedDayRarityCounts.gold > 0 && (
@@ -1008,7 +1142,8 @@ export function FishingReportPanel({
                           FISH_RARITY_META.gold.badgeClass,
                         )}
                       >
-                        金色 {selectedDayRarityCounts.gold.toLocaleString('zh-CN')} 条
+                        {isJa ? '金' : '金色'} {selectedDayRarityCounts.gold.toLocaleString(numLocale)}{' '}
+                        {isJa ? '匹' : '条'}
                       </span>
                     )}
                     {selectedDayRarityCounts.purple > 0 && (
@@ -1018,7 +1153,9 @@ export function FishingReportPanel({
                           FISH_RARITY_META.purple.badgeClass,
                         )}
                       >
-                        紫色 {selectedDayRarityCounts.purple.toLocaleString('zh-CN')} 条
+                        {isJa ? '紫' : '紫色'}{' '}
+                        {selectedDayRarityCounts.purple.toLocaleString(numLocale)}{' '}
+                        {isJa ? '匹' : '条'}
                       </span>
                     )}
                   </div>
@@ -1053,14 +1190,14 @@ export function FishingReportPanel({
                       <span>{name}</span>
                       <RadiantBadge count={selectedDoc?.radiant_fish?.[name] ?? 0} />
                       <span className={rareMeta ? rareMeta.countClass : 'font-semibold text-accent'}>
-                        ×{qty.toLocaleString('zh-CN')}
+                        ×{qty.toLocaleString(numLocale)}
                       </span>
                     </button>
                   );
                 })}
                 {(selectedDoc?.summary?.unidentified_catches ?? 0) > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-border bg-bg-secondary/60 px-2.5 py-1 text-xs tabular-nums text-text-muted">
-                    <span>未识别名称</span>
+                    <span>{isJa ? '名称未認識' : '未识别名称'}</span>
                     <span>×{selectedDoc!.summary!.unidentified_catches}</span>
                   </span>
                 )}
@@ -1070,20 +1207,26 @@ export function FishingReportPanel({
 
           {/* 当日单次钓鱼会话流水 */}
           {loading && !data ? (
-            <div className="py-10 text-center text-xs text-text-muted">正在加载渔获统计…</div>
+            <div className="py-10 text-center text-xs text-text-muted">
+              {isJa ? '釣果統計を読み込み中…' : '正在加载渔获统计…'}
+            </div>
           ) : filteredSessions.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border bg-bg-primary/40 px-4 py-8 text-center text-xs text-text-muted">
               <Sparkles className="mx-auto mb-2 h-6 w-6 text-text-muted/60" />
               <p>
                 {selectedDoc?.sessions?.length
-                  ? '当前筛选条件下没有匹配的钓鱼会话，请切换模式或鱼种筛选。'
-                  : `${selectedDay} 暂无钓鱼记录。运行定点钓鱼、海岸巡逻、街市绕桥或常驻自动提竿后将实时记入此处。`}
+                  ? isJa
+                    ? '現在の絞り込み条件に一致する記録がありません。モードや魚種フィルターを切り替えてください。'
+                    : '当前筛选条件下没有匹配的钓鱼会话，请切换模式或鱼种筛选。'
+                  : isJa
+                    ? `${selectedDay} の釣り記録はありません。定点釣り・海岸巡回・橋巡回釣り・常駐釣り上げを実行するとリアルタイムで記録されます。`
+                    : `${selectedDay} 暂无钓鱼记录。运行定点钓鱼、海岸巡逻、街市绕桥或常驻自动提竿后将实时记入此处。`}
               </p>
             </div>
           ) : (
             <div className="divide-y divide-border rounded-lg border border-border bg-bg-primary">
               {filteredSessions.map((session) => {
-                const modeInfo = MODE_META[session.mode as FishingMode] ?? {
+                const modeInfo = getModeMeta(session.mode as FishingMode, i18n.language) ?? {
                   label: session.mode,
                   shortLabel: session.mode,
                   desc: '',
@@ -1107,7 +1250,7 @@ export function FishingReportPanel({
                     const ra = raritySortRank(getFishRarity(a[0], sessionRarityMap[a[0]]));
                     const rb = raritySortRank(getFishRarity(b[0], sessionRarityMap[b[0]]));
                     if (ra !== rb) return ra - rb;
-                    return b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN');
+                    return b[1] - a[1] || a[0].localeCompare(b[0], numLocale);
                   });
                 const cph = calcCatchesPerHour(session.catches, session.duration_secs);
                 return (
@@ -1116,8 +1259,10 @@ export function FishingReportPanel({
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] tabular-nums text-text-muted">
-                            {formatTimeOnly(session.started_at)}
-                            {session.ended_at ? ` – ${formatTimeOnly(session.ended_at)}` : ''}
+                            {formatTimeOnly(session.started_at, i18n.language)}
+                            {session.ended_at
+                              ? ` – ${formatTimeOnly(session.ended_at, i18n.language)}`
+                              : ''}
                           </span>
                           <span
                             className={clsx(
@@ -1128,27 +1273,31 @@ export function FishingReportPanel({
                             {modeInfo.shortLabel}
                           </span>
                           <span className="text-sm font-medium text-text-primary tabular-nums">
-                            钓获 {session.catches} 条
+                            {isJa ? `釣果 ${session.catches} 匹` : `钓获 ${session.catches} 条`}
                             {session.casts > 0 && session.mode !== 'assist'
-                              ? ` / 抛竿 ${session.casts} 次`
+                              ? isJa
+                                ? ` / 投竿 ${session.casts} 回`
+                                : ` / 抛竿 ${session.casts} 次`
                               : session.mode === 'assist' && session.casts > 0
-                                ? ` / 提竿 ${session.casts} 次`
+                                ? isJa
+                                  ? ` / 釣上 ${session.casts} 回`
+                                  : ` / 提竿 ${session.casts} 次`
                                 : ''}
                           </span>
                           {session.status === 'running' && (
                             <span className="inline-flex items-center gap-1 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-medium text-accent">
                               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-                              进行中
+                              {isJa ? '実行中' : '进行中'}
                             </span>
                           )}
                           {session.status === 'stopped' && (
                             <span className="rounded bg-bg-tertiary px-1.5 py-0.5 text-[10px] text-text-secondary">
-                              {session.stop_reason || '手动停止'}
+                              {session.stop_reason || (isJa ? '手動停止' : '手动停止')}
                             </span>
                           )}
                           {session.status === 'interrupted' && (
                             <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] text-warning">
-                              {session.stop_reason || '异常中断'}
+                              {session.stop_reason || (isJa ? '異常中断' : '异常中断')}
                             </span>
                           )}
                           {session.status === 'completed' && session.stop_reason && (
@@ -1158,36 +1307,67 @@ export function FishingReportPanel({
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-text-secondary">
-                          <span>耗时 {formatDuration(session.duration_secs)}</span>
-                          {cph > 0 && <span>效率 {cph} 条/小时</span>}
+                          <span>
+                            {isJa ? '所要' : '耗时'}{' '}
+                            {formatDuration(session.duration_secs, i18n.language)}
+                          </span>
+                          {cph > 0 && (
+                            <span>
+                              {isJa ? `効率 ${cph} 匹/時間` : `效率 ${cph} 条/小时`}
+                            </span>
+                          )}
                           {sessionGoldQuality > 0 && (
                             <span className={clsx('font-medium', FISH_RARITY_META.gold.textClass)}>
-                              金色 {sessionGoldQuality} 条
+                              {isJa ? `金 ${sessionGoldQuality} 匹` : `金色 ${sessionGoldQuality} 条`}
                             </span>
                           )}
                           {sessionPurpleQuality > 0 && (
                             <span className={clsx('font-medium', FISH_RARITY_META.purple.textClass)}>
-                              紫色 {sessionPurpleQuality} 条
+                              {isJa
+                                ? `紫 ${sessionPurpleQuality} 匹`
+                                : `紫色 ${sessionPurpleQuality} 条`}
                             </span>
                           )}
                           {(session.radiant_catches ?? 0) > 0 && (
                             <span className="font-medium text-fuchsia-700 dark:text-fuchsia-300">
-                              焕彩 {session.radiant_catches} 条
+                              {isJa
+                                ? `シャイニー ${session.radiant_catches} 匹`
+                                : `焕彩 ${session.radiant_catches} 条`}
                             </span>
                           )}
                           {session.gold_catches > 0 && (
                             <span className="font-medium text-amber-700 dark:text-amber-300">
-                              金边 {session.gold_catches} 条
+                              {isJa
+                                ? `金枠 ${session.gold_catches} 匹`
+                                : `金边 ${session.gold_catches} 条`}
                             </span>
                           )}
                           {session.new_catches > 0 && (
-                            <span className="text-accent">新图鉴 {session.new_catches} 次</span>
+                            <span className="text-accent">
+                              {isJa
+                                ? `新図鑑 ${session.new_catches} 回`
+                                : `新图鉴 ${session.new_catches} 次`}
+                            </span>
                           )}
-                          {session.eats > 0 && <span>进食 {session.eats} 次</span>}
-                          {session.escaped > 0 && <span>跑鱼 {session.escaped} 次</span>}
-                          {session.timeouts > 0 && <span>超时 {session.timeouts} 次</span>}
+                          {session.eats > 0 && (
+                            <span>{isJa ? `食事 ${session.eats} 回` : `进食 ${session.eats} 次`}</span>
+                          )}
+                          {session.escaped > 0 && (
+                            <span>
+                              {isJa ? `逃げ ${session.escaped} 回` : `跑鱼 ${session.escaped} 次`}
+                            </span>
+                          )}
+                          {session.timeouts > 0 && (
+                            <span>
+                              {isJa
+                                ? `タイムアウト ${session.timeouts} 回`
+                                : `超时 ${session.timeouts} 次`}
+                            </span>
+                          )}
                           {session.record_harvest === false && (
-                            <span className="text-text-muted">（未开启鱼名识别）</span>
+                            <span className="text-text-muted">
+                              {isJa ? '（魚名認識オフ）' : '（未开启鱼名识别）'}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -1216,14 +1396,14 @@ export function FishingReportPanel({
                               <span>{name}</span>
                               <RadiantBadge count={session.radiant_fish?.[name] ?? 0} />
                               <span className={rareMeta ? rareMeta.countClass : 'text-accent'}>
-                                ×{qty.toLocaleString('zh-CN')}
+                                ×{qty.toLocaleString(numLocale)}
                               </span>
                             </button>
                           );
                         })}
                         {(session.unidentified_catches ?? 0) > 0 && (
                           <span className="rounded-md border border-dashed border-border bg-bg-secondary px-2 py-0.5 text-xs tabular-nums text-text-muted">
-                            未识别 ×{session.unidentified_catches}
+                            {isJa ? '未認識' : '未识别'} ×{session.unidentified_catches}
                           </span>
                         )}
                       </div>
@@ -1235,17 +1415,23 @@ export function FishingReportPanel({
           )}
 
           <p className="text-[11px] leading-5 text-text-muted">
-            口径说明：按《星布谷地》每日 06:00 游戏日切分，统一记录定点钓鱼、海岸巡逻、星空街市绕桥与常驻辅助自动提竿的实时渔获进度；长挂机会话随钓随存，中途手动停止或异常退出均保留已钓记录。
+            {isJa
+              ? '集計ルール：『プチプラネット』のゲーム内日付（毎日 06:00 リセット）で区切り、定点釣り・海岸巡回・橋巡回釣り・常駐自動釣り上げの釣果をリアルタイムに記録します。長時間セッションも逐次保存され、手動停止や異常終了時も釣果は保持されます。'
+              : '口径说明：按《星布谷地》每日 06:00 游戏日切分，统一记录定点钓鱼、海岸巡逻、星空街市绕桥与常驻辅助自动提竿的实时渔获进度；长挂机会话随钓随存，中途手动停止或异常退出均保留已钓记录。'}
           </p>
         </div>
       </Card>
 
       <ConfirmDialog
         open={clearConfirmOpen}
-        title="清空本地钓鱼统计"
-        message="确定要清空所有本地钓鱼统计记录吗？此操作无法撤销，建议先点击「导出」备份。"
-        confirmText="确认清空"
-        cancelText="取消"
+        title={isJa ? 'ローカル釣り統計をクリア' : '清空本地钓鱼统计'}
+        message={
+          isJa
+            ? 'ローカルに保存されたすべての釣り統計記録を削除しますか？この操作は取り消せないため、先に「書き出し」でバックアップすることをおすすめします。'
+            : '确定要清空所有本地钓鱼统计记录吗？此操作无法撤销，建议先点击「导出」备份。'
+        }
+        confirmText={isJa ? 'クリアする' : '确认清空'}
+        cancelText={isJa ? 'キャンセル' : '取消'}
         onConfirm={() => {
           setClearConfirmOpen(false);
           void onClear();
