@@ -131,6 +131,7 @@ export function CropWorkbenchModal({
 }: CropWorkbenchModalProps) {
   const { t, i18n } = useTranslation();
   const isZh = (i18n.language || 'zh-CN').toLowerCase().startsWith('zh');
+  const isJa = (i18n.language || 'ja-JP').toLowerCase().startsWith('ja');
 
   const [tab, setTab] = useState<CropWorkbenchTab>(initialTab);
   const [now, setNow] = useState(() => Date.now());
