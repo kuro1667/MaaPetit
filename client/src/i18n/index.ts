@@ -48,7 +48,7 @@ export const detectSystemLanguage = (): SupportedLanguage => {
     if (matched) return matched;
   }
 
-  return 'en-US';
+  return 'ja-JP';
 };
 
 /** 将语言偏好解析为实际使用的语言（i18n/label 等需要具体语言） */
@@ -62,8 +62,8 @@ export const getInterfaceLangKey = (lang: LanguagePreference | string): string =
     (lang === 'system' ? 'system' : (lang as SupportedLanguage)) as LanguagePreference,
   );
   const config = SUPPORTED_LANGUAGES[resolved];
-  // 默认回退到英文
-  return config?.interfaceKey ?? SUPPORTED_LANGUAGES['en-US'].interfaceKey;
+  // デフォルトは日本語へフォールバック
+  return config?.interfaceKey ?? SUPPORTED_LANGUAGES['ja-JP'].interfaceKey;
 };
 
 /** 从 localStorage 读取语言偏好（可能为 system） */
@@ -83,17 +83,17 @@ const resources = {
   'ko-KR': { translation: koKR },
 };
 
-// 获取系统语言或存储的语言偏好
+// 初回起動時はデフォルト日本語（保存済み設定がある場合はそちらを優先）
 const getInitialLanguage = (): SupportedLanguage => {
   const storedPref = getStoredLanguagePreference();
   if (storedPref) return resolveLanguagePreference(storedPref);
-  return detectSystemLanguage();
+  return 'ja-JP';
 };
 
 i18n.use(initReactI18next).init({
   resources,
   lng: getInitialLanguage(),
-  fallbackLng: 'en-US',
+  fallbackLng: ['ja-JP', 'en-US'],
   interpolation: {
     escapeValue: false,
   },
