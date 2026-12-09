@@ -36,7 +36,8 @@ from daily.runtime import RESOURCE
 
 
 # Normalized 1280x720 ROIs with generous margins around calibrated UI positions.
-SKIP_ROI = (1080, 10, 195, 75)
+# Widened leftward so Japanese `[Esc] スキップ ⏭` (4 chars vs 2-char `跳过`) fits cleanly.
+SKIP_ROI = (1020, 10, 255, 75)
 REWARD_TITLE_ROI = (545, 130, 195, 85)
 REWARD_CONTINUE_ROI = (530, 620, 220, 80)
 SHOWCASE_LEAVES_ROI = (0, 666, 225, 54)
@@ -112,7 +113,7 @@ SKIP_ESC_SQ_THRESHOLD = 0.80
 SKIP_ICON_CC_THRESHOLD = 0.76
 SKIP_ICON_CONTRAST_MIN = 40.0
 SKIP_DX_MIN = 70
-SKIP_DX_MAX = 122
+SKIP_DX_MAX = 185
 SKIP_DY_MAX = 5
 
 REWARD_CONTINUE_CC_THRESHOLD = 0.72
