@@ -138,7 +138,11 @@ function lookupInterfaceI18n(
   const exact = allTranslations[lang]?.[key];
   if (exact) return exact;
 
-  const fallbackOrder = lang.startsWith('zh') ? ['zh_cn', 'en_us'] : ['en_us', 'zh_cn'];
+  const fallbackOrder = lang.startsWith('zh')
+    ? ['zh_cn', 'en_us']
+    : lang.startsWith('ja')
+      ? ['ja_jp', 'en_us', 'zh_cn']
+      : ['en_us', 'zh_cn'];
   for (const fb of fallbackOrder) {
     const val = allTranslations[fb]?.[key];
     if (val) return val;
@@ -403,7 +407,7 @@ export const useAppStore = create<AppState>()(
     // 主题和语言
     theme: 'light',
     accentColor: 'quece',
-    language: 'system',
+    language: 'ja-JP',
     backgroundImage: undefined,
     backgroundOpacity: 50,
     confirmBeforeDelete: false,
@@ -1513,7 +1517,7 @@ export const useAppStore = create<AppState>()(
       const localLayout = isWebUI ? loadWebUILayout() : null;
       const effectiveTheme = localAppearance?.theme ?? config.settings.theme;
       const effectiveAccentColor = localAppearance?.accentColor ?? configAccentColor;
-      const effectiveLanguage = localAppearance?.language ?? config.settings.language;
+      const effectiveLanguage = localAppearance?.language ?? config.settings.language ?? 'ja-JP';
       const effectiveBgImage = localAppearance
         ? localAppearance.backgroundImage
         : config.settings.backgroundImage;
@@ -1571,22 +1575,22 @@ export const useAppStore = create<AppState>()(
         ),
         lastLogCleanupAt: config.settings.lastLogCleanupAt ?? 0,
         lastCacheCleanupAt: config.settings.lastCacheCleanupAt ?? 0,
-        // 默认开启；调试 / 开发版本强制关闭
+        // デフォルト OFF（フォーク側方針）；デバッグ版も強制 OFF
         helpImproveSoftware: isTelemetryBlockedByBuild(get().projectInterface)
           ? false
-          : (config.settings.helpImproveSoftware ?? true),
+          : (config.settings.helpImproveSoftware ?? false),
         helpImproveRouteTelemetry: isTelemetryBlockedByBuild(get().projectInterface)
           ? false
-          : (config.settings.helpImproveRouteTelemetry ?? true),
+          : (config.settings.helpImproveRouteTelemetry ?? false),
         helpImproveCoastalSamples: isTelemetryBlockedByBuild(get().projectInterface)
           ? false
-          : (config.settings.helpImproveCoastalSamples ?? true),
+          : (config.settings.helpImproveCoastalSamples ?? false),
         helpImproveBlessingStats: isTelemetryBlockedByBuild(get().projectInterface)
           ? false
           : (config.settings.helpImproveBlessingStats ??
             (config.globalOptionValues?.CollectionStats?.type === 'switch'
               ? config.globalOptionValues.CollectionStats.value
-              : true)),
+              : false)),
         customAccents: effectiveCustomAccents,
         selectedController,
         selectedResource,

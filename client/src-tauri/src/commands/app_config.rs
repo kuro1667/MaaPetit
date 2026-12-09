@@ -416,7 +416,11 @@ fn default_config() -> serde_json::Value {
         "instances": [],
         "settings": {
             "theme": "system",
-            "language": "system"
+            "language": "ja-JP",
+            "helpImproveSoftware": false,
+            "helpImproveRouteTelemetry": false,
+            "helpImproveCoastalSamples": false,
+            "helpImproveBlessingStats": false
         }
     })
 }
