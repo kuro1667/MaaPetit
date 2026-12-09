@@ -284,5 +284,15 @@
   "option.Fishing_CustomStopLimits.input.target_catches.description": "このタスク中に実際に釣り上げた魚のみカウントします（空振り・糸切れは除外。魚名記録オフでもカウントされます）。",
   "option.Fishing_CustomStopLimits.input.max_duration_minutes.label": "最大実行時間（分）",
   "option.Fishing_CustomStopLimits.input.max_duration_minutes.description": "この釣りタスクの実行開始から計測します（巡回・魚影探索・食いつき待ちは含み、待機キューや非アクティブ一時停止中は含みません）。",
-  "option.Fishing_CustomStopLimits.input.positive_int.pattern_msg": "0 より大きい正の整数を入力してください（空欄でこの制限を無効化）。"
+  "option.Fishing_CustomStopLimits.input.positive_int.pattern_msg": "0 より大きい正の整数を入力してください（空欄でこの制限を無効化）。",
+  "option.NetworkReconnect.label": "ネットワーク切断時の自動再接続",
+  "option.NetworkReconnect.description": "タスク実行中にゲーム内のネットワーク切断ポップアップが表示された場合、自動で「再接続」をクリックしてメイン画面への復帰を試みます。無効時は切断を検知した時点で即座にエラー終了します。",
+  "option.NetworkReconnectLimits.label": "ネットワーク再接続の上限設定",
+  "option.NetworkReconnectLimits.description": "短時間内の連続再接続の上限回数と、メイン画面へ復帰するまでの最大待機時間を設定します。いずれかを超えるとエラー終了します。",
+  "option.NetworkReconnectLimits.input.max_retries.label": "最大リトライ回数",
+  "option.NetworkReconnectLimits.input.max_retries.description": "10 分以内に許可する連続再接続の最大回数です（既定 3 回、範囲 1〜20）。上限を超えるとエラー終了します。",
+  "option.NetworkReconnectLimits.input.max_retries.pattern_msg": "1〜20 の間の整数を入力してください。",
+  "option.NetworkReconnectLimits.input.max_wait_seconds.label": "最大待機時間（秒）",
+  "option.NetworkReconnectLimits.input.max_wait_seconds.description": "再接続してメイン画面に戻るまでの最大待機秒数です（既定 90 秒、範囲 10〜600）。上限を超えるとエラー終了します。",
+  "option.NetworkReconnectLimits.input.max_wait_seconds.pattern_msg": "10〜600 の間の秒数を入力してください。"
 }
