@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from threading import Lock
 
+from ja_l10n import translate_log
+
 
 _ACTION = ContextVar("maapetit_message_action", default=None)
 _LOCK = Lock()
@@ -30,6 +32,8 @@ def write_message(text, display):
     than silently discarding the only human-readable copy.
     """
     now = datetime.now().astimezone()
+    text = translate_log(text) or text
+    display = translate_log(display) if display is not None else None
     record = {"timestamp": now.isoformat(timespec="milliseconds"), "pid": os.getpid(),
               "action": _ACTION.get(), "message": text, "display": display}
     try:

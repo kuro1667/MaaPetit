@@ -11,6 +11,7 @@ from weakref import WeakSet
 from client_config import node_action_params
 from navigation.models import GameWindowClosed, NavigationError
 from game_view import GameFrameSizeError, display_profile, require_game_frame
+from ja_l10n import translate_log
 from message_log import write_message
 from diagnostics import FailureEvidence
 from performance import count
@@ -71,8 +72,9 @@ class ForegroundSession:
         return self._controller
 
     def notify(self, message):
+        translated = translate_log(message) or message
         self.context.run_task("MaaPetit_Daily_Message", {
-            "MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": message}}})
+            "MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": translated}}})
 
     def validate_frame(self, frame):
         """Reject incompatible coordinates once, before any recovery can click."""
