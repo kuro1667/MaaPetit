@@ -9,6 +9,7 @@ from typing import Iterable, Sequence
 from diagnostics import FailureEvidence
 from game_keys import DEFAULTS, GameKeys, parse_key
 from game_view import DisplayProfile, GameViewport, REFERENCE_VIEWPORT, display_profile, require_game_frame
+from ja_l10n import expand_ocr_patterns, translate_log
 from message_log import write_message
 from navigation.controller import ForegroundInput, scroll_controller, swipe_controller
 from task_control import active_session, task_time
@@ -146,7 +147,9 @@ class Runtime:
 
     def log(self, text: str, *, detail: bool = False, ui_text: str | None = None, after_stop: bool = False) -> None:
         stopped = self.stopped
-        display = None if detail or (stopped and not after_stop) else (text if ui_text is None else ui_text)
+        text = translate_log(text) or text
+        raw_display = None if detail or (stopped and not after_stop) else (text if ui_text is None else (translate_log(ui_text) or ui_text))
+        display = raw_display
         saved = write_message(text, display)
         if stopped:
             # 停止后 run_task 不再执行，改走 agent 标准输出，客户端日志面板同样会显示。
@@ -442,6 +445,8 @@ class Runtime:
         regex: bool = False,
     ) -> OCRHit | None:
         pattern_list = [patterns] if isinstance(patterns, str) else list(patterns)
+        if not regex:
+            pattern_list = expand_ocr_patterns(pattern_list)
         if not pattern_list:
             return None
         hits = self.ocr(roi=roi, frame=frame)

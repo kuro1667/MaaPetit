@@ -72,11 +72,14 @@ class I18nIntegrityTests(unittest.TestCase):
         self.assertIsInstance(languages, dict)
         self.assertIn("zh_cn", languages)
         self.assertIn("en_us", languages)
+        self.assertIn("ja_jp", languages)
 
         zh = _read_json(ROOT / languages["zh_cn"])
         en = _read_json(ROOT / languages["en_us"])
+        ja = _read_json(ROOT / languages["ja_jp"])
 
         self.assertEqual(set(zh.keys()), set(en.keys()), "zh_cn and en_us key sets must match")
+        self.assertEqual(set(zh.keys()), set(ja.keys()), "zh_cn and ja_jp key sets must match")
 
         cjk_in_en = {k: v for k, v in en.items() if CJK_RE.search(v)}
         self.assertEqual(cjk_in_en, {}, f"Unexpected CJK characters in en_us.json: {cjk_in_en}")

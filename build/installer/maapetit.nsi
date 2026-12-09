@@ -22,19 +22,26 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Japanese"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_LANGUAGE "English"
 
+LangString Core ${LANG_JAPANESE} "MaaPetit アプリ本体（必須）"
 LangString Core ${LANG_SIMPCHINESE} "MaaPetit 程序文件（必需）"
 LangString Core ${LANG_ENGLISH} "MaaPetit application (required)"
+LangString StartMenu ${LANG_JAPANESE} "スタートメニューのショートカット"
 LangString StartMenu ${LANG_SIMPCHINESE} "开始菜单快捷方式"
 LangString StartMenu ${LANG_ENGLISH} "Start menu shortcut"
+LangString Desktop ${LANG_JAPANESE} "デスクトップのショートカット"
 LangString Desktop ${LANG_SIMPCHINESE} "桌面快捷方式"
 LangString Desktop ${LANG_ENGLISH} "Desktop shortcut"
+LangString Running ${LANG_JAPANESE} "MaaPetit または内蔵 Python が実行中です。終了してからインストール／アンインストールを続行してください。"
 LangString Running ${LANG_SIMPCHINESE} "MaaPetit 或其内置 Python 正在运行。请先关闭程序，再继续安装或卸载。"
 LangString Running ${LANG_ENGLISH} "MaaPetit or its embedded Python runtime is running. Close it before installing or uninstalling."
+LangString InvalidPath ${LANG_JAPANESE} "ユーザー書き込み可能な独立フォルダを選択してください。ドライブルート・Temp・Program Files は使用できません。"
 LangString InvalidPath ${LANG_SIMPCHINESE} "请选择独立的用户可写目录。不能使用磁盘根目录、系统临时目录或 Program Files。"
 LangString InvalidPath ${LANG_ENGLISH} "Choose a separate writable user folder, outside drive roots, Temp and Program Files."
+LangString KeepData ${LANG_JAPANESE} "このフォルダ内の設定・キャッシュ・ログも同時に削除しますか？「いいえ」でユーザーデータを保持します（推奨）。"
 LangString KeepData ${LANG_SIMPCHINESE} "是否同时删除本目录中的配置、缓存和日志？选择“否”保留用户数据（推荐）。"
 LangString KeepData ${LANG_ENGLISH} "Also delete configuration, cache and logs in this folder? Choose No to keep your data (recommended)."
 

@@ -10,6 +10,12 @@
  */
 
 import i18n from '@/i18n';
+import {
+  JA_COLOR_NAMES,
+  JA_FAMILY_COLOR_NAMES,
+  JA_FLOWER_CATEGORIES,
+  JA_FLOWER_FAMILY_NAMES,
+} from './flowerHybridJa';
 
 export type FlowerCategoryId = 'permanent' | 'starsea' | 'seasonal';
 
@@ -469,7 +475,12 @@ function isZhLocale(): boolean {
   return (i18n.language || '').toLowerCase().startsWith('zh');
 }
 
+function isJaLocale(): boolean {
+  return (i18n.language || '').toLowerCase().startsWith('ja');
+}
+
 export function getFlowerCategoryLabel(id: FlowerCategoryId | 'all'): string {
+  if (isJaLocale()) return JA_FLOWER_CATEGORIES[id] ?? EN_FLOWER_CATEGORIES[id];
   if (!isZhLocale()) return EN_FLOWER_CATEGORIES[id];
   return FLOWER_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 }
@@ -479,11 +490,15 @@ export function getFamilyDef(family: FlowerFamilyId): FlowerFamilyDef {
 }
 
 export function getFamilyName(family: FlowerFamilyId): string {
+  if (isJaLocale()) return JA_FLOWER_FAMILY_NAMES[family] ?? EN_FLOWER_FAMILY_NAMES[family] ?? family;
   if (!isZhLocale()) return EN_FLOWER_FAMILY_NAMES[family] ?? family;
   return getFamilyDef(family).name;
 }
 
 export function getColorName(family: FlowerFamilyId, color: FlowerColorId): string {
+  if (isJaLocale()) {
+    return JA_FAMILY_COLOR_NAMES[family]?.[color] ?? JA_COLOR_NAMES[color];
+  }
   if (!isZhLocale()) {
     return EN_FAMILY_COLOR_NAMES[family]?.[color] ?? EN_COLOR_NAMES[color];
   }
@@ -491,6 +506,12 @@ export function getColorName(family: FlowerFamilyId, color: FlowerColorId): stri
 }
 
 export function getFlowerDisplayName(family: FlowerFamilyId, color: FlowerColorId): string {
+  if (isJaLocale()) {
+    if (family === 'violet' && color === 'purple') {
+      return getFamilyName(family);
+    }
+    return `${getColorName(family, color)}・${getFamilyName(family)}`;
+  }
   if (!isZhLocale()) {
     return `${getColorName(family, color)} ${getFamilyName(family)}`;
   }

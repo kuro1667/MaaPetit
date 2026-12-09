@@ -19,6 +19,11 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE
+from ja_l10n import (
+    JA_OVEREAT_CANCEL_KEYWORDS,
+    JA_OVEREAT_CONFIRM_KEYWORDS,
+    JA_OVEREAT_CONTINUE_KEYWORDS,
+)
 from task_control import task_time
 
 
@@ -42,8 +47,8 @@ LOW_STAMINA_STRIP_ROI = (585, LOW_STAMINA_TOAST_ROI[1], 110, LOW_STAMINA_TOAST_R
 # - Right-side choice capsules: "继续食用" (862, 354, 125, 46) & "取消" (862, 410, 88, 47)
 OVEREAT_BUBBLE_ROI = (360, 535, 560, 145)
 OVEREAT_CHOICE_ROI = (820, 260, 420, 250)
-OVEREAT_CANCEL_KEYWORDS = ("取消",)
-OVEREAT_CONTINUE_KEYWORDS = ("继续食用", "确定食用", "确认食用")
+OVEREAT_CANCEL_KEYWORDS = ("取消", *JA_OVEREAT_CANCEL_KEYWORDS)
+OVEREAT_CONTINUE_KEYWORDS = ("继续食用", "确定食用", "确认食用", *JA_OVEREAT_CONTINUE_KEYWORDS)
 OVEREAT_CONFIRM_KEYWORDS = (
     "还不是很饿",
     "不是很饿",
@@ -62,6 +67,7 @@ OVEREAT_CONFIRM_KEYWORDS = (
     "饱食度已满",
     "体力已满",
     "力气已满",
+    *JA_OVEREAT_CONFIRM_KEYWORDS,
 )
 
 EAT_SETTLE_TIMEOUT_S = 4.2

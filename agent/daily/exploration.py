@@ -27,6 +27,7 @@ import numpy as np
 from client_config import node_action_params
 from daily.runtime import RESOURCE, Runtime
 from game_view import DisplayProfile, GameFrameSizeError, require_game_frame, scale_bottom_anchored_roi
+from ja_l10n import JA_DIALOGUE_CHOICE_BLACKLIST, expand_pickup_exact_labels
 from navigation.controller import ForegroundInput, scroll_controller, swipe_controller
 from navigation.models import GameWindowClosed
 from scheduling import PeriodicSchedule
@@ -115,6 +116,7 @@ DEFAULT_DIALOGUE_CHOICE_BLACKLIST: tuple[str, ...] = (
     "继续食用",
     "确定食用",
     "确认食用",
+    *JA_DIALOGUE_CHOICE_BLACKLIST,
 )
 _KEYWORD_SPLIT_RE = re.compile(r"[,，、;；\s]+")
 _PICKUP_SEP_RE = re.compile(r"[\s·•:：]+")
@@ -270,7 +272,7 @@ class PickupDetector:
         norm = _normalize_pickup_text(label)
         if not norm or self.is_blacklisted(norm):
             return False
-        if norm in self._exact_labels:
+        if norm in self._exact_labels or norm in expand_pickup_exact_labels(self._exact_labels):
             return True
         return any(kw in norm for kw in self._extra_whitelist)
 

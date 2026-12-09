@@ -41,7 +41,7 @@ def load_interface():
     data = read_json(ROOT / "interface.json")
     translations = {}
     languages = data.get("languages") or {}
-    for lang_key in ("zh_cn", "en_us"):
+    for lang_key in ("ja_jp", "zh_cn", "en_us"):
         rel = languages.get(lang_key)
         if rel and (ROOT / rel).is_file():
             translations = read_json(ROOT / rel)

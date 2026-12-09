@@ -4,7 +4,7 @@
     "zh_cn": "resource/i18n/zh_cn.json",
     "zh_tw": "resource/i18n/zh_cn.json",
     "en_us": "resource/i18n/en_us.json",
-    "ja_jp": "resource/i18n/en_us.json",
+    "ja_jp": "resource/i18n/ja_jp.json",
     "ko_kr": "resource/i18n/en_us.json"
   },
   "name": "MaaPetit",
@@ -45,7 +45,7 @@
       "permission_required": true,
       "win32": {
         "class_regex": "^(UnityWndClass|UnrealWindow)$",
-        "window_regex": "^\\s*(Petit\\s*Planet|星布谷地)\\s*$",
+        "window_regex": "^\\s*(Petit\\s*Planet|星布谷地|プチプラネット|星のプチプラネット)\\s*$",
         "screencap": "FramePool",
         "screencap_fallbacks": [
           "DXGI_DesktopDup_Window",

@@ -27,11 +27,11 @@ pub fn get_minimize_to_tray() -> bool {
 
 /// 初始化系统托盘
 pub fn init_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-    // 创建托盘菜单项
-    let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
-    let start_i = MenuItem::with_id(app, "start", "开始任务", true, None::<&str>)?;
-    let stop_i = MenuItem::with_id(app, "stop", "停止任务", true, None::<&str>)?;
-    let quit_i = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
+    // トレイメニュー項目（日本語）
+    let show_i = MenuItem::with_id(app, "show", "メインウィンドウを表示", true, None::<&str>)?;
+    let start_i = MenuItem::with_id(app, "start", "タスクを開始", true, None::<&str>)?;
+    let stop_i = MenuItem::with_id(app, "stop", "タスクを停止", true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;
 
     let menu = Menu::with_items(app, &[&show_i, &start_i, &stop_i, &quit_i])?;
 

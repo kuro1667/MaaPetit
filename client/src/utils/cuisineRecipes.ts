@@ -29,6 +29,20 @@ import {
   EN_SLOT_LABELS,
   EN_TAG_LABELS,
 } from './cuisineRecipesEn';
+import {
+  JA_APPLIANCE_LABELS,
+  JA_BUFF_FAMILIES,
+  JA_BUFF_LABELS,
+  JA_CATEGORY_LABELS,
+  JA_NOTES,
+  JA_PANTRY_GROUPS,
+  JA_PANTRY_OPTION_LABELS,
+  JA_PANTRY_PRESETS,
+  JA_QUALITY_LABELS,
+  JA_RECIPE_NAMES,
+  JA_SLOT_LABELS,
+  JA_TAG_LABELS,
+} from './cuisineRecipesJa';
 
 export type CookingApplianceId = 'pot' | 'oven' | 'juicer' | 'any';
 
@@ -6738,79 +6752,98 @@ function isZhLocale(): boolean {
   return (i18n.language || '').toLowerCase().startsWith('zh');
 }
 
+function isJaLocale(): boolean {
+  return (i18n.language || '').toLowerCase().startsWith('ja');
+}
+
 export function getApplianceLabel(appliance: CookingApplianceId): string {
+  if (isJaLocale()) return JA_APPLIANCE_LABELS[appliance] ?? EN_APPLIANCE_LABELS[appliance] ?? appliance;
   if (!isZhLocale()) return EN_APPLIANCE_LABELS[appliance] ?? appliance;
   return COOKING_APPLIANCES.find((a) => a.id === appliance)?.label ?? appliance;
 }
 
 export function getCategoryLabel(category: DishCategoryId): string {
+  if (isJaLocale()) return JA_CATEGORY_LABELS[category]?.label ?? EN_CATEGORY_LABELS[category]?.label ?? category;
   if (!isZhLocale()) return EN_CATEGORY_LABELS[category]?.label ?? category;
   return DISH_CATEGORIES.find((c) => c.id === category)?.label ?? category;
 }
 
 export function getCategoryHint(category: DishCategoryId): string {
+  if (isJaLocale()) return JA_CATEGORY_LABELS[category]?.hint ?? EN_CATEGORY_LABELS[category]?.hint ?? '';
   if (!isZhLocale()) return EN_CATEGORY_LABELS[category]?.hint ?? '';
   return DISH_CATEGORIES.find((c) => c.id === category)?.hint ?? '';
 }
 
 export function getQualityLabel(quality: DishQuality): string {
+  if (isJaLocale()) return JA_QUALITY_LABELS[quality]?.short ?? EN_QUALITY_LABELS[quality]?.short ?? quality;
   if (!isZhLocale()) return EN_QUALITY_LABELS[quality]?.short ?? quality;
   return DISH_QUALITIES.find((q) => q.id === quality)?.short ?? quality;
 }
 
 export function getBuffFamilyLabel(family: BuffFamilyId): string {
+  if (isJaLocale()) return JA_BUFF_FAMILIES[family]?.label ?? EN_BUFF_FAMILIES[family]?.label ?? family;
   if (!isZhLocale()) return EN_BUFF_FAMILIES[family]?.label ?? family;
   return BUFF_FAMILIES.find((b) => b.id === family)?.label ?? family;
 }
 
 export function getBuffFamilySummary(family: BuffFamilyId): string {
+  if (isJaLocale()) return JA_BUFF_FAMILIES[family]?.summary ?? EN_BUFF_FAMILIES[family]?.summary ?? '';
   if (!isZhLocale()) return EN_BUFF_FAMILIES[family]?.summary ?? '';
   return BUFF_FAMILIES.find((b) => b.id === family)?.summary ?? '';
 }
 
 export function getPantryGroupLabel(group: PantryGroupId): string {
+  if (isJaLocale()) return JA_PANTRY_GROUPS[group] ?? EN_PANTRY_GROUPS[group] ?? group;
   if (!isZhLocale()) return EN_PANTRY_GROUPS[group] ?? group;
   return PANTRY_GROUPS.find((g) => g.id === group)?.label ?? group;
 }
 
 export function getPantryOptionLabel(option: PantryOption): string {
+  if (isJaLocale()) return JA_PANTRY_OPTION_LABELS[option.id] ?? EN_PANTRY_OPTION_LABELS[option.id] ?? option.label;
   if (!isZhLocale()) return EN_PANTRY_OPTION_LABELS[option.id] ?? option.label;
   return option.label;
 }
 
 export function getPantryPresetLabel(preset: PantryPreset): string {
+  if (isJaLocale()) return JA_PANTRY_PRESETS[preset.id]?.label ?? EN_PANTRY_PRESETS[preset.id]?.label ?? preset.label;
   if (!isZhLocale()) return EN_PANTRY_PRESETS[preset.id]?.label ?? preset.label;
   return preset.label;
 }
 
 export function getPantryPresetDescription(preset: PantryPreset): string {
+  if (isJaLocale()) return JA_PANTRY_PRESETS[preset.id]?.description ?? EN_PANTRY_PRESETS[preset.id]?.description ?? preset.description;
   if (!isZhLocale()) return EN_PANTRY_PRESETS[preset.id]?.description ?? preset.description;
   return preset.description;
 }
 
 export function getRecipeName(recipe: CuisineRecipe): string {
+  if (isJaLocale()) return JA_RECIPE_NAMES[recipe.name] ?? EN_RECIPE_NAMES[recipe.name] ?? recipe.name;
   if (!isZhLocale()) return EN_RECIPE_NAMES[recipe.name] ?? recipe.name;
   return recipe.name;
 }
 
 export function getRecipeBuffLabel(recipe: CuisineRecipe): string {
   if (!recipe.buffLabel) return '';
+  if (isJaLocale()) return JA_BUFF_LABELS[recipe.buffLabel] ?? EN_BUFF_LABELS[recipe.buffLabel] ?? recipe.buffLabel;
   if (!isZhLocale()) return EN_BUFF_LABELS[recipe.buffLabel] ?? recipe.buffLabel;
   return recipe.buffLabel;
 }
 
 export function getRecipeTagLabel(tag: string): string {
+  if (isJaLocale()) return JA_TAG_LABELS[tag] ?? EN_TAG_LABELS[tag] ?? tag;
   if (!isZhLocale()) return EN_TAG_LABELS[tag] ?? tag;
   return tag;
 }
 
 export function getSlotLabel(slot: IngredientSlot): string {
+  if (isJaLocale()) return JA_SLOT_LABELS[slot.label] ?? EN_SLOT_LABELS[slot.label] ?? slot.label;
   if (!isZhLocale()) return EN_SLOT_LABELS[slot.label] ?? slot.label;
   return slot.label;
 }
 
 export function getRecipeNote(recipe: CuisineRecipe): string {
   if (!recipe.note) return '';
+  if (isJaLocale()) return JA_NOTES[recipe.note] ?? EN_NOTES[recipe.note] ?? recipe.note;
   if (!isZhLocale()) return EN_NOTES[recipe.note] ?? recipe.note;
   return recipe.note;
 }
@@ -6965,19 +6998,26 @@ export function filterRecipes(options: RecipeFilterOptions): CuisineRecipe[] {
       const haystack = [
         recipe.name,
         EN_RECIPE_NAMES[recipe.name] ?? '',
+        JA_RECIPE_NAMES[recipe.name] ?? '',
         getApplianceLabel(recipe.appliance),
         EN_APPLIANCE_LABELS[recipe.appliance] ?? '',
+        JA_APPLIANCE_LABELS[recipe.appliance] ?? '',
         getCategoryLabel(recipe.category),
         EN_CATEGORY_LABELS[recipe.category]?.label ?? '',
+        JA_CATEGORY_LABELS[recipe.category]?.label ?? '',
         recipe.buffLabel,
         EN_BUFF_LABELS[recipe.buffLabel] ?? '',
+        JA_BUFF_LABELS[recipe.buffLabel] ?? '',
         ...recipe.tags,
         ...recipe.tags.map((tag) => EN_TAG_LABELS[tag] ?? ''),
+        ...recipe.tags.map((tag) => JA_TAG_LABELS[tag] ?? ''),
         ...recipe.ingredients.map((s) => s.label),
         ...recipe.ingredients.map((s) => SEARCH_SYNONYM_MAP[s.label] ?? ''),
         ...recipe.ingredients.map((s) => EN_SLOT_LABELS[s.label] ?? ''),
+        ...recipe.ingredients.map((s) => JA_SLOT_LABELS[s.label] ?? ''),
         recipe.note,
         EN_NOTES[recipe.note] ?? '',
+        JA_NOTES[recipe.note] ?? '',
       ]
         .join(' ')
         .toLowerCase();

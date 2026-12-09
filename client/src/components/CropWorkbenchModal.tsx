@@ -37,7 +37,12 @@ import {
   evaluateRadiantProbabilities,
   getColorTagDisplay,
   getColorTagInfo,
+  getCropFruitNameDisplay,
+  getCropNameDisplay,
+  getFertilizerDisplay,
+  getFertilizerMaterialDisplay,
   getFertilizerTiersForLevel,
+  getPlantingLevelDisplay,
   recommendFertilizerCombos,
   type FertilizerId,
   type FertilizerInputItem,
@@ -99,10 +104,15 @@ function loadCropMeta(): StoredCropMeta {
   return { plantingLevel: 6, pityCount: 0 };
 }
 
-function formatDuration(minutes: number, isZh: boolean): string {
-  if (minutes <= 0) return isZh ? '0 分钟' : '0m';
+function formatDuration(minutes: number, isZh: boolean, isJa = false): string {
+  if (minutes <= 0) return isJa ? '0 分' : isZh ? '0 分钟' : '0m';
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
+  if (isJa) {
+    if (h > 0 && m > 0) return `${h} 時間 ${m} 分`;
+    if (h > 0) return `${h} 時間`;
+    return `${m} 分`;
+  }
   if (isZh) {
     if (h > 0 && m > 0) return `${h} 小时 ${m} 分钟`;
     if (h > 0) return `${h} 小时`;
@@ -1107,7 +1117,7 @@ export function CropWorkbenchModal({
                         return (
                           <div key={ft.id} className="flex items-center gap-2.5 text-xs">
                             <span className="w-24 shrink-0 font-semibold text-text-primary truncate">
-                              {isZh ? ft.zhName : ft.enName}
+                              {getFertilizerDisplay(ft).name}
                             </span>
                             <div className="h-3.5 flex-1 overflow-hidden rounded-md bg-bg-tertiary">
                               <div
@@ -1183,7 +1193,7 @@ export function CropWorkbenchModal({
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-xs font-semibold text-text-primary">
-                                  {isZh ? mat.zhName : mat.enName}
+                                  {getFertilizerMaterialDisplay(mat).name}
                                 </span>
                                 <span className="text-[11px] font-mono text-text-muted">
                                   N:{mat.nByRank[0]} P:{mat.pByRank[0]} K:{mat.kByRank[0]} ·{' '}
@@ -1191,7 +1201,7 @@ export function CropWorkbenchModal({
                                 </span>
                               </div>
                               <p className="text-[11px] text-text-secondary truncate">
-                                {isZh ? mat.examplesZh : mat.examplesEn}
+                                {getFertilizerMaterialDisplay(mat).examples}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -1274,7 +1284,7 @@ export function CropWorkbenchModal({
                                   key={i}
                                   className="rounded-lg border border-border bg-bg-primary px-2 py-0.5 text-xs font-medium text-text-primary"
                                 >
-                                  {mat ? (isZh ? mat.zhName : mat.enName) : it.materialId} (
+                                  {mat ? getFertilizerMaterialDisplay(mat).name : it.materialId} (
                                   {rankLabels[it.rank]}) ×{it.count}
                                 </span>
                               );
@@ -1641,10 +1651,10 @@ export function CropWorkbenchModal({
                         </div>
                         <p className="text-[11px] text-warning font-medium">
                           {t('cropWorkbench.reqPrefix')}：
-                          {(isZh ? lv.requirements : lv.enRequirements).join(' + ')}
+                          {getPlantingLevelDisplay(lv).requirements.join(' + ')}
                         </p>
                         <p className="text-[11px] text-text-secondary leading-relaxed">
-                          {(isZh ? lv.unlocks : lv.enUnlocks).join(' · ')}
+                          {getPlantingLevelDisplay(lv).unlocks.join(' · ')}
                         </p>
                       </button>
                     );
@@ -1664,7 +1674,7 @@ export function CropWorkbenchModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-text-primary">{crop.name}</span>
+                          <span className="text-sm font-bold text-text-primary">{getCropNameDisplay(crop.name)}</span>
                           <span className="rounded-full bg-bg-tertiary px-2 py-0.5 text-xs font-mono text-text-secondary">
                             {cnt}/{crop.fruits.length}
                           </span>
@@ -1698,7 +1708,7 @@ export function CropWorkbenchModal({
                               )}
                             >
                               {checked && <Check className="h-3 w-3" />}
-                              <span>{f.name}</span>
+                              <span>{getCropFruitNameDisplay(f.name)}</span>
                             </button>
                           );
                         })}

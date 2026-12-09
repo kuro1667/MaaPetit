@@ -16,7 +16,16 @@ import {
   type CropMutantDef,
   type MutantColorTag,
   type MutantColorTagInfo,
+  type PlantingLevelDef,
 } from './cropPlantingData';
+import {
+  JA_COLOR_TAG_LABELS,
+  JA_FERTILIZER_MATERIALS,
+  JA_FERTILIZER_TYPES,
+  JA_PLANTING_LEVELS,
+  translateCropFruitNameJa,
+  translateCropNameJa,
+} from './cropPlantingJa';
 
 export * from './cropPlantingData';
 
@@ -25,10 +34,67 @@ function isZhLocale(): boolean {
   return lang.toLowerCase().startsWith('zh');
 }
 
+function isJaLocale(): boolean {
+  const lang = i18n.language || '';
+  return lang.toLowerCase().startsWith('ja');
+}
+
 export function getColorTagDisplay(tag: MutantColorTag): string {
+  if (isJaLocale()) return JA_COLOR_TAG_LABELS[tag] ?? tag;
   const info = MUTANT_COLOR_TAGS.find((t) => t.tag === tag);
   if (!info) return tag;
   return isZhLocale() ? info.tag : info.enLabel;
+}
+
+export function getCropNameDisplay(name: string): string {
+  return isJaLocale() ? translateCropNameJa(name) : name;
+}
+
+export function getCropFruitNameDisplay(name: string): string {
+  return isJaLocale() ? translateCropFruitNameJa(name) : name;
+}
+
+export function getFertilizerDisplay(ft: FertilizerTypeDef) {
+  if (isJaLocale()) {
+    const ja = JA_FERTILIZER_TYPES[ft.id];
+    if (ja) return ja;
+  }
+  if (isZhLocale()) {
+    return {
+      name: ft.zhName,
+      condSummary: ft.condSummaryZh,
+      effect: ft.effectZh,
+      pitfall: ft.pitfallZh,
+    };
+  }
+  return {
+    name: ft.enName,
+    condSummary: ft.condSummaryEn,
+    effect: ft.effectEn,
+    pitfall: ft.pitfallEn,
+  };
+}
+
+export function getFertilizerMaterialDisplay(mat: FertilizerMaterialDef) {
+  if (isJaLocale()) {
+    const ja = JA_FERTILIZER_MATERIALS[mat.id];
+    if (ja) return ja;
+  }
+  if (isZhLocale()) {
+    return { name: mat.zhName, examples: mat.examplesZh };
+  }
+  return { name: mat.enName, examples: mat.examplesEn };
+}
+
+export function getPlantingLevelDisplay(lv: PlantingLevelDef) {
+  if (isJaLocale()) {
+    const ja = JA_PLANTING_LEVELS[lv.level];
+    if (ja) return ja;
+  }
+  if (isZhLocale()) {
+    return { requirements: lv.requirements, unlocks: lv.unlocks };
+  }
+  return { requirements: lv.enRequirements, unlocks: lv.enUnlocks };
 }
 
 export function getColorTagInfo(tag: MutantColorTag): MutantColorTagInfo {

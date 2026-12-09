@@ -304,10 +304,10 @@ export const defaultConfig: MxuConfig = {
     lastCacheCleanupAt: 0,
     windowSize: defaultWindowSize,
     mirrorChyan: defaultMirrorChyanSettings,
-    helpImproveSoftware: true,
-    helpImproveRouteTelemetry: true,
-    helpImproveCoastalSamples: true,
-    helpImproveBlessingStats: true,
+    helpImproveSoftware: false,
+    helpImproveRouteTelemetry: false,
+    helpImproveCoastalSamples: false,
+    helpImproveBlessingStats: false,
   },
 };
 

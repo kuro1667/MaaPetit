@@ -23,9 +23,25 @@ from file_io import write_json
 
 PROGRAMS = ("PetitPlanet.exe",)
 GAME_CLASSES = ("UnityWndClass", "UnrealWindow")
-GAME_TITLE_PATTERN = re.compile(r"\s*(Petit\s*Planet|星布谷地)\s*")
+GAME_TITLE_PATTERN = re.compile(r"\s*(Petit\s*Planet|星布谷地|プチプラネット|星のプチプラネット)\s*")
 LAUNCHER_EXECUTABLES = {"hyp.exe", "launcher.exe"}
 HYP_GAME_BIZ = "hyg_cn"
+HYP_GLOBAL_GAME_BIZ = "hyg_global"
+
+
+def resolve_hyp_game_biz(program: Path) -> str:
+    """Detect HoYoPlay Global (`hyg_global`) vs CN (`hyg_cn`) from the launcher folder."""
+    folder_str = str(program.parent).lower()
+    if "hoyoplay" in folder_str or (program.parent / "games" / "Petit Planet Game").is_dir():
+        return HYP_GLOBAL_GAME_BIZ
+    cfg = program.parent / "games" / "Petit Planet Game" / "config.ini"
+    if cfg.is_file():
+        try:
+            if "hyg_global" in cfg.read_text(encoding="utf-8", errors="ignore"):
+                return HYP_GLOBAL_GAME_BIZ
+        except OSError:
+            pass
+    return HYP_GAME_BIZ
 
 
 def save_record(record):
@@ -323,7 +339,7 @@ class LauncherRuntime:
         # Only the lower-right game button area, excluding top-bar launcher updates.
         roi = (width//2, height*3//4, width-width//2, height-height*3//4)
         job = self.tasker.post_recognition("OCR", JOCR(
-            roi=roi, expected=[r"^\s*(启动(游戏)?|啟動(遊戲)?|开始游戏|更新(游戏)?|游戏更新|更新遊戲|遊戲更新|运行中|運行中|[Ss][Tt][Aa][Rr][Tt]( [Gg][Aa][Mm][Ee])?|[Uu][Pp][Dd][Aa][Tt][Ee]( [Gg][Aa][Mm][Ee])?|[Rr][Uu][Nn][Nn][Ii][Nn][Gg])\s*$"],
+            roi=roi, expected=[r"^\s*(启动(游戏)?|啟動(遊戲)?|开始游戏|ゲーム開始|起動|開始|プレイ|更新(游戏)?|游戏更新|更新遊戲|遊戲更新|アップデート|更新|运行中|運行中|実行中|[Ss][Tt][Aa][Rr][Tt]( [Gg][Aa][Mm][Ee])?|[Uu][Pp][Dd][Aa][Tt][Ee]( [Gg][Aa][Mm][Ee])?|[Rr][Uu][Nn][Nn][Ii][Nn][Gg])\s*$"],
             threshold=.6), self.image)
         detail = job.wait().get()
         if not detail or not detail.nodes:
@@ -332,8 +348,8 @@ class LauncherRuntime:
         if not recognition or not recognition.hit or recognition.best_result is None:
             return None
         text = re.sub(r"\s+", "", recognition.best_result.text).lower()
-        state = ("update" if "更新" in text or "update" in text
-                 else "running" if "运行" in text or "運行" in text or "running" in text
+        state = ("update" if "更新" in text or "アップデート" in text or "update" in text
+                 else "running" if "运行" in text or "運行" in text or "実行中" in text or "running" in text
                  else "start")
         return state, recognition.box
 
@@ -368,7 +384,8 @@ def launch_game(program, timeout, record):
     windows = LauncherWindows(program.parent)
     hwnd = windows.find()
     if not hwnd:
-        subprocess.Popen([str(program), f"--game={HYP_GAME_BIZ}"], cwd=str(program.parent))
+        game_biz = resolve_hyp_game_biz(program)
+        subprocess.Popen([str(program), f"--game={game_biz}"], cwd=str(program.parent))
     record["stage"] = "wait_launcher"
     save_record(record)
     runtime, remaining = None, float(timeout)
