@@ -4,7 +4,7 @@
 
 # MaaPetit
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [日本語](README.ja.md)
 
 ✨ An automation & companion assistant for *Petit Planet* (《星布谷地》) ✨
 

@@ -10,6 +10,8 @@
 - **English**: [English Documentation](en-us/README.md)
   - [User Manual](en-us/manual/README.md) · [Quick Start & Install](en-us/manual/quick-start.md) · [Connection, Display & HDR](en-us/manual/connection.md) · [FAQ & Troubleshooting](en-us/manual/faq.md)
   - [Protocols](en-us/protocol/README.md) · [Development](en-us/develop/README.md)
+- **日本語**: [日本語ドキュメント案内](ja-jp/README.md)
+  - [日本語ユーザーマニュアル](ja-jp/manual/README.md) · [AI / MCP 連携ガイド](../ai/README.ja.md)
 
 ## 目录结构 / Directory Tree
 
@@ -58,4 +60,4 @@ docs/
     └── develop/
 ```
 
-返回仓库主页：[简体中文](../README.md) · [English](../README.en.md)
+返回仓库主页：[简体中文](../README.md) · [English](../README.en.md) · [日本語](../README.ja.md)
