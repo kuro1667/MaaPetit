@@ -39,10 +39,13 @@ import {
   getColorTagInfo,
   getCropFruitNameDisplay,
   getCropNameDisplay,
+  getFertilizerComboDisplay,
   getFertilizerDisplay,
   getFertilizerMaterialDisplay,
   getFertilizerTiersForLevel,
+  getMarketAdviceDisplay,
   getPlantingLevelDisplay,
+  getTreeBushNameDisplay,
   recommendFertilizerCombos,
   type FertilizerId,
   type FertilizerInputItem,
@@ -436,7 +439,7 @@ export function CropWorkbenchModal({
                   </span>
                   <span className="text-xs text-text-secondary">
                     {t('cropWorkbench.cropSummaryMeta', {
-                      name: selectedCrop.name,
+                      name: getCropNameDisplay(selectedCrop.name),
                       cycle: selectedCrop.singleDay
                         ? t('cropWorkbench.singleDayCrop')
                         : t('cropWorkbench.multiDayCrop', { rounds: selectedCrop.rounds }),
@@ -465,7 +468,7 @@ export function CropWorkbenchModal({
                             : 'border-border bg-bg-secondary text-text-primary hover:border-accent/45 hover:bg-bg-hover',
                         )}
                       >
-                        <span>{crop.name}</span>
+                        <span>{getCropNameDisplay(crop.name)}</span>
                         <span
                           className={clsx(
                             'rounded px-1 py-0.5 text-[10px] font-medium',
@@ -547,7 +550,7 @@ export function CropWorkbenchModal({
                   <div className="rounded-2xl border border-border bg-bg-primary p-4 space-y-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-semibold text-text-primary">
-                        {t('cropWorkbench.radiantVariantsTitle', { name: selectedCrop.name })}
+                        {t('cropWorkbench.radiantVariantsTitle', { name: getCropNameDisplay(selectedCrop.name) })}
                       </h3>
                       <span className="text-xs text-text-secondary">
                         {t('cropWorkbench.clickVariantHint')}
@@ -573,7 +576,7 @@ export function CropWorkbenchModal({
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-sm font-bold text-text-primary">
-                                    {entry.mutant.name}
+                                    {getCropFruitNameDisplay(entry.mutant.name)}
                                   </span>
                                   {entry.mutant.isMaterial && (
                                     <span className="rounded bg-warning/20 px-1.5 py-0.5 text-[10px] font-bold text-warning">
@@ -741,7 +744,7 @@ export function CropWorkbenchModal({
                       <div className="flex items-center gap-2">
                         <Flower2 className="h-4.5 w-4.5 text-accent" />
                         <h3 className="text-sm font-semibold text-text-primary">
-                          {t('cropWorkbench.inducePlantsTitle', { name: selectedMutant.name })}
+                          {t('cropWorkbench.inducePlantsTitle', { name: getCropFruitNameDisplay(selectedMutant.name) })}
                         </h3>
                       </div>
 
@@ -792,7 +795,7 @@ export function CropWorkbenchModal({
                                 <span className="font-semibold text-text-primary">
                                   {t('cropWorkbench.tagTreesLabel')}：
                                 </span>
-                                {info.treesAndBushes.slice(0, 6).join('、')}
+                                {info.treesAndBushes.slice(0, 6).map(getTreeBushNameDisplay).join('、')}
                               </p>
                             )}
 
@@ -801,7 +804,7 @@ export function CropWorkbenchModal({
                                 <span className="font-semibold text-text-primary">
                                   {t('cropWorkbench.tagCropsLabel')}：
                                 </span>
-                                {info.crops.slice(0, 6).join('、')}
+                                {info.crops.slice(0, 6).map(getCropFruitNameDisplay).join('、')}
                               </p>
                             )}
 
@@ -911,7 +914,7 @@ export function CropWorkbenchModal({
                                   {isColor
                                     ? getColorTagDisplay(primaryTag).replace('变异', '')
                                     : label === 'A' || label === 'A*'
-                                      ? selectedCrop.name.slice(0, 2)
+                                      ? getCropNameDisplay(selectedCrop.name).slice(0, 2)
                                       : label === 'B'
                                         ? t('cropWorkbench.otherCropShort')
                                         : label}
@@ -979,7 +982,7 @@ export function CropWorkbenchModal({
                             : 'border-border bg-bg-secondary text-text-secondary hover:text-text-primary',
                         )}
                       >
-                        {isZh ? ft.zhName : ft.enName}
+                        {getFertilizerDisplay(ft).name}
                       </button>
                     ))}
                   </div>
@@ -1267,10 +1270,10 @@ export function CropWorkbenchModal({
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <h4 className="text-sm font-bold text-text-primary">
-                                {isZh ? combo.titleZh : combo.titleEn}
+                                {getFertilizerComboDisplay(combo).title}
                               </h4>
                               <p className="mt-0.5 text-xs text-text-secondary leading-relaxed">
-                                {isZh ? combo.noteZh : combo.noteEn}
+                                {getFertilizerComboDisplay(combo).note}
                               </p>
                             </div>
                             <button
@@ -1338,15 +1341,15 @@ export function CropWorkbenchModal({
                         className="rounded-xl border border-border/75 bg-bg-secondary/65 p-3 space-y-1 text-xs"
                       >
                         <div className="font-bold text-text-primary">
-                          {isZh ? ft.zhName : ft.enName}
+                          {getFertilizerDisplay(ft).name}
                         </div>
                         <p className="text-text-secondary">
-                          {isZh ? ft.condSummaryZh : ft.condSummaryEn}
+                          {getFertilizerDisplay(ft).condSummary}
                         </p>
-                        <p className="text-success">{isZh ? ft.effectZh : ft.effectEn}</p>
+                        <p className="text-success">{getFertilizerDisplay(ft).effect}</p>
                         <p className="text-warning flex items-start gap-1">
                           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                          <span>{isZh ? ft.pitfallZh : ft.pitfallEn}</span>
+                          <span>{getFertilizerDisplay(ft).pitfall}</span>
                         </p>
                       </div>
                     ))}
@@ -1402,7 +1405,7 @@ export function CropWorkbenchModal({
                               : 'border-border bg-bg-secondary text-text-primary hover:border-accent/45',
                           )}
                         >
-                          {crop.name}
+                          {getCropNameDisplay(crop.name)}
                         </button>
                       ))}
                     </div>
@@ -1520,7 +1523,7 @@ export function CropWorkbenchModal({
                   >
                     <Coins className="h-5 w-5 mt-0.5 shrink-0" />
                     <span className="font-medium">
-                      {isZh ? marketPlan.adviceZh : marketPlan.adviceEn}
+                      {getMarketAdviceDisplay(marketPlan)}
                     </span>
                   </div>
 

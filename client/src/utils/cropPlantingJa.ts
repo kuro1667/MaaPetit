@@ -148,8 +148,99 @@ export const JA_CROP_NAMES: Record<string, string> = {
   '草莓': 'イチゴ',
   '火龙果': 'ドラゴンフルーツ',
   '百香果': 'パッションフルーツ',
+  '蓝莓': 'ブルーベリー',
   '牛油果': 'アボカド',
 };
+
+export const JA_TREE_BUSH_NAMES: Record<string, string> = {
+  '杜鹃花丛': 'ツツジの茂み',
+  '禾夏花树': 'カカ花の木',
+  '沙漠玫瑰丛': '砂漠のバラの茂み',
+  '南天竹丛': 'ナンテンの茂み',
+  '南天竹丛苗': 'ナンテンの苗',
+  '小南天竹丛': '小さなナンテンの茂み',
+  '银杏树': 'イチョウの木',
+  '塔法花树': 'タファ花の木',
+  '鹤望兰丛': 'ゴクラクチョウカの茂み',
+  '山莓丛': 'キイチゴの茂み',
+  '杉树': 'スギの木',
+  '灌木丛': '低木の茂み',
+  '小灌木丛': '小さな低木',
+  '中灌木丛': '中くらいの低木',
+  '大灌木丛': '大きな低木',
+  '超大灌木丛': '特大の低木',
+  '苹果树': 'リンゴの木',
+  '栀子花丛苗': 'クチナシの苗',
+  '小栀子花丛': '小さなクチナシの茂み',
+  '奇异卷心菜丛': '変異キャベツの茂み',
+};
+
+export const JA_FERTILIZER_COMBOS: Record<string, { title: string; note: string }> = {
+  'sup-withered': {
+    title: '枯れ苗の万能おまかせ配合',
+    note: '枯れ苗 2 本で N=10 & K=10 を一気に達成（特選クオリティ +20%）、残りは通常作物でスコア調整。',
+  },
+  'sup-crop-weed': {
+    title: '通常果実＋雑草（レア素材なし）',
+    note: '通常作物／果樹の実 8 個（N=8）＋雑草 4 本（K=2）でちょうど 10pt かつ +20% 条件を達成！',
+  },
+  'sup-rank1': {
+    title: '良品質果実・少量高ランク配合',
+    note: '良品質の果実は 1 個で N=2・5pt。4 個＋雑草 4 本で一気に高ランク帯まで埋められます。',
+  },
+  'fast-fish-weed': {
+    title: '通常魚／虫＋雑草（釣りついで配合）',
+    note: '通常魚・虫・潮干狩り生物 3 匹（P=6）＋雑草 4 本（K=2）。高 N 素材を避けて速成 +20% を発動。',
+  },
+  'fast-withered-fish': {
+    title: '枯れ苗 1＋通常魚（閾値ピンポイント）',
+    note: '枯れ苗 1 本（N=5/P=5/K=5、N<8 で特選を回避）＋通常魚 1 匹で P=7 になり速成 +20% 発動！',
+  },
+  'fast-beach': {
+    title: '砂浜の貝殻＋雑草（コスト 0）',
+    note: '砂浜の貝殻 12 個（P=6）＋雑草 4 本（K=2）。タダで拾える素材だけで速成 +20% を発動。',
+  },
+  'prolific-wood': {
+    title: '木材／通常の花のみ（K=0 スコア調整）',
+    note: 'K≥2 になる草木を入れず木材・余った花だけでスコアを埋め、豊作の基本重み 50% を維持。',
+  },
+  'prolific-weed-only': {
+    title: '雑草のみ（除草箱の在庫消化）',
+    note: '雑草だけ（N=0, P=0）で他肥料のボーナスを発動させず、ティカの除草箱在庫をまとめて消化。',
+  },
+};
+
+export function translateTreeBushNameJa(name: string): string {
+  return JA_TREE_BUSH_NAMES[name] ?? name;
+}
+
+export function translateMarketAdviceJa(params: {
+  dailyRemain: number;
+  isCurrentPeriod: boolean;
+  ownPricePct: number;
+  friendPricePct: number;
+  sellOwnCount: number;
+  sellFriendCount: number;
+  friendExtraGain: number;
+  profitHighlightPct: number;
+}): string {
+  if (params.dailyRemain === 0) {
+    return '本日の市場買取上限（200 個）に達しています。残りの作物は上限リセット後に売却しましょう。';
+  }
+  if (!params.isCurrentPeriod) {
+    return '旬外の作物は買取価格が半額（50%）になるため、売却せず料理や堆肥の素材に回すのがおすすめです。';
+  }
+  if (Math.max(params.ownPricePct, params.friendPricePct) >= params.profitHighlightPct) {
+    if (params.friendPricePct > params.ownPricePct) {
+      return `フレンド星／銀河バザールが高利益帯（${params.friendPricePct}%）です！先に訪問先で ${params.sellFriendCount} 個売ると、自星より +${params.friendExtraGain} コインお得です。`;
+    }
+    return `自星の相場が高利益帯（${params.ownPricePct}%）です！そのまま自星で ${params.sellOwnCount} 個売却して利益確定しましょう。`;
+  }
+  if (Math.max(params.ownPricePct, params.friendPricePct) >= 150) {
+    return '中〜高めの相場です。そのまま売却するか、銀河バザールの相場板で 200% 以上の高値星を探してみてください。';
+  }
+  return '現在の相場は低め（150% 未満）です。12:00 / 20:00 の相場更新を待つか、銀河バザールで高値の星を探すのがおすすめです。';
+}
 
 const JA_FRUIT_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['瘦小', '小粒'],

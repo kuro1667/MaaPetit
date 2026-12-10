@@ -210,7 +210,7 @@ export const MODE_META_JA: Record<
     tone: 'bg-accent/15 text-accent',
   },
   bazaar_bridge: {
-    label: 'スターマーケット橋巡回釣り',
+    label: '銀河バザール橋巡回釣り',
     shortLabel: '橋巡回釣り',
     desc: 'アーチ橋の4ポイントを自動巡回し、競合回避しながら連続釣り',
     tone: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',

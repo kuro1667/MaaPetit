@@ -20,11 +20,14 @@ import {
 } from './cropPlantingData';
 import {
   JA_COLOR_TAG_LABELS,
+  JA_FERTILIZER_COMBOS,
   JA_FERTILIZER_MATERIALS,
   JA_FERTILIZER_TYPES,
   JA_PLANTING_LEVELS,
   translateCropFruitNameJa,
   translateCropNameJa,
+  translateMarketAdviceJa,
+  translateTreeBushNameJa,
 } from './cropPlantingJa';
 
 export * from './cropPlantingData';
@@ -52,6 +55,28 @@ export function getCropNameDisplay(name: string): string {
 
 export function getCropFruitNameDisplay(name: string): string {
   return isJaLocale() ? translateCropFruitNameJa(name) : name;
+}
+
+export function getTreeBushNameDisplay(name: string): string {
+  return isJaLocale() ? translateTreeBushNameJa(name) : name;
+}
+
+export function getFertilizerComboDisplay(combo: FertilizerComboRecommendation): {
+  title: string;
+  note: string;
+} {
+  if (isJaLocale()) {
+    const ja = JA_FERTILIZER_COMBOS[combo.id];
+    if (ja) return ja;
+  }
+  return isZhLocale()
+    ? { title: combo.titleZh, note: combo.noteZh }
+    : { title: combo.titleEn, note: combo.noteEn };
+}
+
+export function getMarketAdviceDisplay(plan: CropMarketPlan): string {
+  if (isJaLocale() && plan.adviceJa) return plan.adviceJa;
+  return isZhLocale() ? plan.adviceZh : plan.adviceEn;
 }
 
 export function getFertilizerDisplay(ft: FertilizerTypeDef) {
@@ -684,6 +709,7 @@ export interface MarketPlanResult {
   nonCurrentLoss: number;
   adviceZh: string;
   adviceEn: string;
+  adviceJa?: string;
   adviceTone: 'success' | 'warning' | 'info';
 }
 
@@ -765,6 +791,17 @@ export function evaluateCropMarketPlan(params: {
     adviceTone = 'warning';
   }
 
+  const adviceJa = translateMarketAdviceJa({
+    dailyRemain,
+    isCurrentPeriod,
+    ownPricePct,
+    friendPricePct,
+    sellOwnCount,
+    sellFriendCount,
+    friendExtraGain,
+    profitHighlightPct: CROP_MARKET_CONSTANTS.profitHighlightPct,
+  });
+
   return {
     crop,
     unitBasePrice,
@@ -779,6 +816,7 @@ export function evaluateCropMarketPlan(params: {
     nonCurrentLoss,
     adviceZh,
     adviceEn,
+    adviceJa,
     adviceTone,
   };
 }
