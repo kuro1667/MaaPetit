@@ -14,7 +14,7 @@ Windows 版『プチプラネット（Petit Planet）』向けに MaaFramework �
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https://github.com/MistEO/MXU)
 
-[ドキュメント一覧](docs/ja-jp/README.md) · [日本語ユーザーマニュアル](docs/ja-jp/manual/README.md) · [更新履歴](CHANGELOG.md) · [AI / MCP 連携](ai/README.ja.md)
+[ドキュメント一覧](docs/ja-jp/README.md) · [日本語ユーザーマニュアル](docs/ja-jp/manual/README.md) · [更新履歴（日本語）](CHANGELOG.ja.md) · [AI / MCP 連携](ai/README.ja.md)
 
 </div>
 
@@ -55,7 +55,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 - [日本語ユーザーマニュアル（導入・機能・FAQ・10 枚画像差し替え）](docs/ja-jp/manual/README.md)
 - [AI アシスタント / MCP 連携ガイド（日本語）](ai/README.ja.md)
 - [全言語ドキュメント目次](docs/README.md)
-- [更新履歴（CHANGELOG）](CHANGELOG.md)
+- [更新履歴（日本語）](CHANGELOG.ja.md) · [原文 CHANGELOG](CHANGELOG.md)
 
 ## ライセンス
 
