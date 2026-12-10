@@ -35,6 +35,12 @@ from claim_assist import (
 )
 from client_config import parse_custom_param
 from daily.runtime import RESOURCE, Runtime
+from ja_l10n import (
+    JA_EVENT_SEVEN_TEA_KEYWORDS,
+    JA_EVENT_VISIT_KEYWORDS,
+    JA_FORBIDDEN_BUTTON_KEYWORDS,
+    JA_SAFE_CLAIM_KEYWORDS,
+)
 from registration import agent_action
 from task_control import task_time
 
@@ -135,8 +141,14 @@ REWARD_POPUP_PROMPT_KEYWORDS = ("点击屏幕继续", "点击空白处继续", "
 REWARD_POPUP_TITLE_KEYWORDS = ("获得物品", "恭喜获得")
 REWARD_POPUP_PROMPT_ROI = (420, 560, 440, 150)
 REWARD_POPUP_TITLE_ROI = (480, 110, 320, 95)
-SAFE_CLAIM_KEYWORDS = ("一键领取", "全部领取", "领取全部", "领取奖励", "领奖", "签到", "领取")
-FORBIDDEN_BUTTON_KEYWORDS = ("购买", "充值", "前往", "去完成", "解锁", "兑换", "抽取", "祈愿")
+SAFE_CLAIM_KEYWORDS = (
+    "一键领取", "全部领取", "领取全部", "领取奖励", "领奖", "签到", "领取",
+    *JA_SAFE_CLAIM_KEYWORDS,
+)
+FORBIDDEN_BUTTON_KEYWORDS = (
+    "购买", "充值", "前往", "去完成", "解锁", "兑换", "抽取", "祈愿",
+    *JA_FORBIDDEN_BUTTON_KEYWORDS,
+)
 
 
 def _load_bgr(rel_path: str) -> np.ndarray | None:
@@ -375,7 +387,7 @@ class ClaimEventsAction(CustomAction):
                     text = hit.text.strip()
                     if any(bad in text for bad in FORBIDDEN_BUTTON_KEYWORDS):
                         continue
-                    if text == kw or (len(text) <= 6 and kw in text):
+                    if text == kw or (len(text) <= 9 and kw in text):
                         target = hit
                         break
                 if target is not None:
@@ -461,12 +473,17 @@ class ClaimEventsAction(CustomAction):
                     or "七盏茶" in label
                     or "成长礼" in label
                     or "签到" in label
+                    or any(kw in label for kw in JA_EVENT_VISIT_KEYWORDS)
                     or _has_red_dot(frame, pill_roi)
                 )
                 if not should_visit:
                     continue
                 runtime.click_box(box, post_delay=0.75)
-                if "七日" in label or "七盏茶" in label:
+                if (
+                    "七日" in label
+                    or "七盏茶" in label
+                    or any(kw in label for kw in JA_EVENT_SEVEN_TEA_KEYWORDS)
+                ):
                     total_claimed += self._handle_seven_tea(runtime)
                 total_claimed += self._claim_safe_buttons(runtime)
                 frame = runtime.capture()
