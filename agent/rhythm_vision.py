@@ -38,9 +38,10 @@ from game_view import REFERENCE_SIZE, scale_vertical_roi
 
 
 # Normalized 1280x720 ROIs calibrated from full 《星布谷地》 rhythm-challenge captures.
-LISTEN_BANNER_ROI = (504, 176, 272, 58)
-PLAY_BANNER_ROI = (552, 176, 164, 58)
-BANNER_COLOR_ROI = (500, 180, 280, 56)
+# Widened horizontally so Japanese 「動きを覚えよう」 / 「一緒に踊ろう！」 banners fit cleanly.
+LISTEN_BANNER_ROI = (470, 176, 340, 58)
+PLAY_BANNER_ROI = (476, 176, 328, 58)
+BANNER_COLOR_ROI = (470, 180, 340, 56)
 HOST_POSE_ROI = (570, 330, 140, 180)
 HOST_POSE_SEARCH_PAD = 9
 
