@@ -61,7 +61,7 @@ export function getTreeBushNameDisplay(name: string): string {
   return isJaLocale() ? translateTreeBushNameJa(name) : name;
 }
 
-export function getFertilizerComboDisplay(combo: FertilizerComboRecommendation): {
+export function getFertilizerComboDisplay(combo: RecommendedFertilizerCombo): {
   title: string;
   note: string;
 } {
@@ -74,7 +74,7 @@ export function getFertilizerComboDisplay(combo: FertilizerComboRecommendation):
     : { title: combo.titleEn, note: combo.noteEn };
 }
 
-export function getMarketAdviceDisplay(plan: CropMarketPlan): string {
+export function getMarketAdviceDisplay(plan: MarketPlanResult): string {
   if (isJaLocale() && plan.adviceJa) return plan.adviceJa;
   return isZhLocale() ? plan.adviceZh : plan.adviceEn;
 }
