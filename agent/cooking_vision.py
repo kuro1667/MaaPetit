@@ -108,7 +108,7 @@ _SLOT_RIM_MASK = (_SLOT_DIST >= 32.0) & (_SLOT_DIST <= 35.0) & _SLOT_LEFT_ARC
 _SLOT_BG_MASK = (_SLOT_DIST >= 24.0) & (_SLOT_DIST <= 29.0) & _SLOT_LEFT_ARC
 
 # Thresholds calibrated with >0.32 separation margin against 1,300+ historical non-cooking frames.
-SKIP_ESC_CC_THRESHOLD = 0.78
+SKIP_ESC_CC_THRESHOLD = 0.72
 SKIP_ESC_SQ_THRESHOLD = 0.80
 SKIP_ICON_CC_THRESHOLD = 0.76
 SKIP_ICON_CONTRAST_MIN = 40.0
