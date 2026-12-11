@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, RefreshCw, Settings, X } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
+import { useShallow } from 'zustand/react/shallow';
 import { applyUpdateAndRestart, checkForUpdateNow, startUpdateDownload } from '@/services/silentUpdater';
-import { cancelDownload } from '@/services/updateService';
 import { DownloadProgressBar, InstallErrorAlert, useOpenUpdateSettings } from './UpdateInfoCard';
 import { ModalPortal } from './ui/Modal';
 
@@ -26,7 +26,18 @@ export function UpdatePanel({
     installError,
     installFallbackDir,
     updateCheckLoading,
-  } = useAppStore();
+  } = useAppStore(
+    useShallow((state) => ({
+      updateInfo: state.updateInfo,
+      downloadStatus: state.downloadStatus,
+      downloadProgress: state.downloadProgress,
+      downloadError: state.downloadError,
+      installStatus: state.installStatus,
+      installError: state.installError,
+      installFallbackDir: state.installFallbackDir,
+      updateCheckLoading: state.updateCheckLoading,
+    })),
+  );
   const openUpdateSettings = useOpenUpdateSettings();
 
   useEffect(() => {
@@ -175,18 +186,6 @@ export function UpdatePanel({
                 onClose();
               }}
             />
-          )}
-
-          {downloadStatus === 'downloading' && (
-            <button
-              type="button"
-              onClick={() => {
-                void cancelDownload().then(() => useAppStore.getState().resetDownloadState());
-              }}
-              className="text-xs text-text-secondary hover:underline"
-            >
-              {t('common.cancel')}
-            </button>
           )}
 
           {!attention && (
