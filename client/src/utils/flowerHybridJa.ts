@@ -21,6 +21,7 @@ export const JA_FLOWER_FAMILY_NAMES: Record<FlowerFamilyId, string> = {
   portulaca: 'ポーチュラカ',
   agapanthus: 'アガパンサス',
   winter_adonis: 'フクジュソウ',
+  petunia: 'ペチュニア',
 };
 
 export const JA_FAMILY_COLOR_NAMES: Partial<
@@ -82,4 +83,7 @@ export const JA_COLOR_NAMES: Record<FlowerColorId, string> = {
   frostwhite: 'フロストホワイト',
   jade_gold: 'ジェイドゴールド',
   pink_sunset: 'ピンクサンセット',
+  light_purple: 'ライトパープル',
+  morning_glory: 'モーニンググローリー',
+  light_blue: 'ライトブルー',
 };
