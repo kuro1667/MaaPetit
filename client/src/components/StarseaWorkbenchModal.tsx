@@ -129,7 +129,7 @@ function IsletDetails({ islet, visited, getRegion, onVisit, onHighlight, onSelec
         <div className="flex flex-wrap gap-2">
           {group.map(({ neighbor, hobby, rank }) => <HandbookLink key={neighbor.id} icon={neighbor.names['zh-CN']}
             active={rank === 2} onClick={onJumpToNeighbor && (() => onJumpToNeighbor(neighbor.id))}>
-            {handbookName(neighbor.names, locale)} {rank === 2 && '☆'} {hobby && `· ${hobby}`}
+            {handbookName(neighbor.names, locale)} {rank === 2 && '☆'} {hobby && `· ${handbookText(hobby, locale)}`}
           </HandbookLink>)}
         </div>
         {!group.length && <p className="text-sm text-text-secondary">{t('handbook.noResults')}</p>}
@@ -153,8 +153,8 @@ function IsletDetails({ islet, visited, getRegion, onVisit, onHighlight, onSelec
         </div>
       </HandbookSection>
       {galaxy && <HandbookSection title={handbookName(galaxy.names, locale)}>
-        <p className="text-sm font-semibold">{handbookText(galaxy.landform, language)} · {handbookText(galaxy.tree, language)}</p>
-        <p className="whitespace-pre-line text-sm text-text-secondary">{handbookText(galaxy.desc, language)}</p>
+        <p className="text-sm font-semibold">{handbookText(galaxy.landform, locale)} · {handbookText(galaxy.tree, locale)}</p>
+        <p className="whitespace-pre-line text-sm text-text-secondary">{handbookText(galaxy.desc, locale)}</p>
       </HandbookSection>}
     </div>
   );
