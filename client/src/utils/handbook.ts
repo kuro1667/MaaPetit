@@ -1,3 +1,5 @@
+import { lookupHandbookJa } from './handbookJa';
+
 export interface HandbookNames {
   'zh-CN': string;
   'zh-TW': string;
@@ -5,13 +7,22 @@ export interface HandbookNames {
 }
 
 export function handbookName(names: HandbookNames, language: string): string {
+  if (language.toLowerCase().startsWith('ja')) {
+    const ja = lookupHandbookJa(names['zh-CN']);
+    if (ja) return ja;
+  }
   const key = language === 'zh-TW' ? 'zh-TW' : language.startsWith('zh') ? 'zh-CN' : 'en';
   return names[key] || names['zh-CN'];
 }
 
 export function matchesHandbookQuery(query: string, ...values: (string | undefined)[]): boolean {
   const needle = query.normalize('NFKC').trim().toLowerCase();
-  return values.some((value) => value?.normalize('NFKC').toLowerCase().includes(needle));
+  return values.some((value) => {
+    if (!value) return false;
+    if (value.normalize('NFKC').toLowerCase().includes(needle)) return true;
+    const ja = lookupHandbookJa(value);
+    return ja ? ja.normalize('NFKC').toLowerCase().includes(needle) : false;
+  });
 }
 
 export function matchesProgress(mode: 'all' | 'missing' | 'owned', owned: boolean): boolean {

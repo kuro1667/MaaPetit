@@ -133,7 +133,7 @@ export const JA_PLANTING_LEVELS: Record<
 
 export const JA_CROP_NAMES: Record<string, string> = {
   '小麦': '小麦',
-  '水稻': 'お米',
+  '水稻': 'イネ',
   '番茄': 'トマト',
   '土豆': 'ジャガイモ',
   '胡萝卜': 'ニンジン',
@@ -154,13 +154,13 @@ export const JA_CROP_NAMES: Record<string, string> = {
 
 export const JA_TREE_BUSH_NAMES: Record<string, string> = {
   '杜鹃花丛': 'ツツジの茂み',
-  '禾夏花树': 'カカ花の木',
+  '禾夏花树': 'ヘシャの花木',
   '沙漠玫瑰丛': '砂漠のバラの茂み',
   '南天竹丛': 'ナンテンの茂み',
   '南天竹丛苗': 'ナンテンの苗',
   '小南天竹丛': '小さなナンテンの茂み',
   '银杏树': 'イチョウの木',
-  '塔法花树': 'タファ花の木',
+  '塔法花树': 'タファの花木',
   '鹤望兰丛': 'ゴクラクチョウカの茂み',
   '山莓丛': 'キイチゴの茂み',
   '杉树': 'スギの木',

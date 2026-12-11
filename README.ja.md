@@ -60,3 +60,6 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 ## ライセンス
 
 本プロジェクトのソースコードは **[AGPL-3.0-only](LICENSE)** の下で公開されています。サードパーティ製コンポーネントのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) および [licenses/](licenses/) を参照してください。
+
+### 日本語ゲームデータ出典
+図鑑・ワークベンチおよび釣りレア度判定の公式日本語名称・解説データの一部は、コミュニティ公開データベース **[Miracle Parade](https://miracleparade.com)**（[ptrlrd/miracle-parade](https://github.com/ptrlrd/miracle-parade)）の公開 API より参照しています。
