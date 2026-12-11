@@ -27,8 +27,8 @@ export const explorationFeatures = [
   {
     key: 'AssistAutoSprint',
     category: 'explore' as ExplorationCategory,
-    label: '自动疾跑',
-    description: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑。',
+    label: '自動ダッシュ',
+    description: 'ゲームが前面にある際、移動中に右下のダッシュアイコンを認識して自動で Shift ダッシュします。',
     defaultValue: false,
   },
   {
