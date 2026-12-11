@@ -1,4 +1,4 @@
-import { lookupHandbookJa } from './handbookJa';
+import { lookupHandbookExtraJa, lookupHandbookJa } from './handbookJa';
 
 export interface HandbookNames {
   'zh-CN': string;
@@ -13,6 +13,13 @@ export function handbookName(names: HandbookNames, language: string): string {
   }
   const key = language === 'zh-TW' ? 'zh-TW' : language.startsWith('zh') ? 'zh-CN' : 'en';
   return names[key] || names['zh-CN'];
+}
+
+export function handbookText(text: string, language: string): string {
+  if (language.toLowerCase().startsWith('ja')) {
+    return lookupHandbookExtraJa(text) ?? text;
+  }
+  return text;
 }
 
 export function matchesHandbookQuery(query: string, ...values: (string | undefined)[]): boolean {

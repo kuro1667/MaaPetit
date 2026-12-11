@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHandbookProgress } from '@/hooks/useHandbookProgress';
-import { daysUntilBirthday, handbookName } from '@/utils/handbook';
+import { daysUntilBirthday, handbookName, handbookText } from '@/utils/handbook';
 import { cuisineByName } from '@/utils/handbookCooking';
 import { filterNeighbors, neighborById, neighbors } from '@/utils/handbookNeighbors';
 import { isletById } from '@/utils/handbookStarsea';
@@ -43,9 +43,9 @@ export function NeighborWorkbenchModal({ open, onClose, initialNeighborId, onJum
       title={t('handbook.neighborsTitle')} saveFailed={saveFailed}>
       {neighbor && name ? (
         <div key={neighbor.id} className="space-y-4">
-          <HandbookHero name={name} icon={neighbor.names['zh-CN']} caption={`${neighbor.names.en} · ${neighbor.names['zh-TW']} · ${neighbor.nickname}`}>
-            <p className="text-sm">{neighbor.hobbies.map((hobby) => hobby.endsWith('高手') ? `☆ ${hobby}` : hobby).join(' · ')}</p>
-            <p className="text-sm text-text-secondary">{neighbor.playerNicknames.join(' · ')}</p>
+          <HandbookHero name={name} icon={neighbor.names['zh-CN']} caption={`${neighbor.names.en} · ${handbookText(neighbor.nickname, language)}`}>
+            <p className="text-sm">{neighbor.hobbies.map((hobby) => hobby.endsWith('高手') ? `☆ ${handbookText(hobby, language)}` : handbookText(hobby, language)).join(' · ')}</p>
+            <p className="text-sm text-text-secondary">{neighbor.playerNicknames.map((pn) => handbookText(pn, language)).join(' · ')}</p>
             <button type="button" onClick={() => toggle(neighbor.id)} aria-pressed={owned.has(neighbor.id)} className={handbookControl}>
               {t(owned.has(neighbor.id) ? 'handbook.met' : 'handbook.markMet')}
             </button>
@@ -57,12 +57,12 @@ export function NeighborWorkbenchModal({ open, onClose, initialNeighborId, onJum
                   <h4 className="text-sm font-semibold">{t(`handbook.${kind}`)}</h4>
                   {neighbor.gifts[kind]?.map((gift) => gift.kind === 'tag' ? (
                     <div key={gift.name} className="rounded-md bg-bg-tertiary p-2 text-xs">
-                      <p><strong>#{gift.name}</strong> · {t('handbook.itemCount', { count: gift.itemCount ?? 0 })}</p>
+                      <p><strong>#{handbookText(gift.name, language)}</strong> · {t('handbook.itemCount', { count: gift.itemCount ?? 0 })}</p>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {gift.preview?.map((name, index) => <span key={`${name}-${index}`} title={name}><HandbookItemIcon name={name} size={24} /></span>)}
+                        {gift.preview?.map((name, index) => <span key={`${name}-${index}`} title={handbookText(name, language)}><HandbookItemIcon name={name} size={24} /></span>)}
                       </div>
                     </div>
-                  ) : <HandbookLink key={gift.name} icon={gift.name}>{gift.name}</HandbookLink>)}
+                  ) : <HandbookLink key={gift.name} icon={gift.name}>{handbookText(gift.name, language)}</HandbookLink>)}
                 </div>
               ))}
             </div>
@@ -89,18 +89,18 @@ export function NeighborWorkbenchModal({ open, onClose, initialNeighborId, onJum
             <ul className="grid gap-2 sm:grid-cols-2">
               {neighbor.abilities.map((ability) => (
                 <li key={ability.name} className={`rounded-lg p-2 text-sm ${ability.common ? 'bg-bg-secondary' : 'border border-accent/40 bg-accent/10'}`}>
-                  <strong>Lv.{ability.level} · {ability.name}</strong>
-                  <p className="text-text-secondary">{ability.desc}</p>
+                  <strong>Lv.{ability.level} · {handbookText(ability.name, language)}</strong>
+                  <p className="text-text-secondary">{handbookText(ability.desc, language)}</p>
                 </li>
               ))}
             </ul>
           </HandbookSection>
           <HandbookSection title={t('handbook.bond')}>
             <ul className="space-y-1 text-sm">
-              {neighbor.bond.map(({ level, unlock }) => <li key={level}>Lv.{level} · {unlock}</li>)}
+              {neighbor.bond.map(({ level, unlock }) => <li key={level}>Lv.{level} · {handbookText(unlock, language)}</li>)}
             </ul>
             {neighbor.rewards.length > 0 && <div className="flex flex-wrap gap-2">
-              {neighbor.rewards.map(({ level, name }, index) => <HandbookLink key={index} icon={name}>Lv.{level} · {name}</HandbookLink>)}
+              {neighbor.rewards.map(({ level, name }, index) => <HandbookLink key={index} icon={name}>Lv.{level} · {handbookText(name, language)}</HandbookLink>)}
             </div>}
             {friend && <HandbookLink icon={friend.names['zh-CN']} onClick={() => setId(friend.id)}>
               {t('handbook.friend')} · {handbookName(friend.names, language)} ›
@@ -135,8 +135,8 @@ export function NeighborWorkbenchModal({ open, onClose, initialNeighborId, onJum
           {visible.length ? <div className={layout === 'grid' ? handbookGrid : 'space-y-2'}>
             {visible.map((item) => <HandbookCard key={item.id} name={handbookName(item.names, language)} icon={item.names['zh-CN']}
               layout={layout} onOpen={() => setId(item.id)}
-              badge={item.hobbies.find((hobby) => hobby.includes('高手')) ?? item.hobbies[0]}
-              subtitle={<>{item.names.en} · {item.nickname}<br/>{t('handbook.birthday', item.birthday)} · {handbookName(item.recipe.names, language)}</>}
+              badge={handbookText(item.hobbies.find((hobby) => hobby.includes('高手')) ?? item.hobbies[0], language)}
+              subtitle={<>{item.names.en} · {handbookText(item.nickname, language)}<br/>{t('handbook.birthday', item.birthday)} · {handbookName(item.recipe.names, language)}</>}
               mark={{ checked: owned.has(item.id), label: `${t('handbook.markMet')} · ${handbookName(item.names, language)}`, onToggle: () => toggle(item.id) }} />)}
           </div> : <p className="text-sm text-text-secondary">{t('handbook.noResults')}</p>}
         </div>

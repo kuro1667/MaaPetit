@@ -450,7 +450,7 @@ export function CropWorkbenchModal({
                 const detail = cropDetails[crop.seedId];
                 const fruitId = detail?.fruits.normal;
                 const planted = fruitId !== undefined && ownedFruits.has(fruitId);
-                const name = isZh ? crop.name : detail?.enName || crop.name;
+                const name = isJa ? getCropNameDisplay(crop.name) : isZh ? crop.name : detail?.enName || crop.name;
                 return <HandbookCard key={crop.seedId} name={name} icon={crop.name} layout={layout}
                   subtitle={t('handbook.price', { price: crop.basePrice })} onOpen={() => setDetailSeed(crop.seedId)}
                   mark={fruitId !== undefined ? { checked: planted, label: `${t('handbook.markPlanted')} · ${name}`, onToggle: () => toggleOwnedFruit(fruitId) } : undefined} />;

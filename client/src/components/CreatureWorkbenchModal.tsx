@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { useHandbookProgress } from '@/hooks/useHandbookProgress';
-import { handbookName } from '@/utils/handbook';
+import { handbookName, handbookText } from '@/utils/handbook';
 import {
   creatureAreas, creatureById, creatureInArea, creatureKinds, creatures, creatureSets, filterCreatures,
   type CreatureFilters,
@@ -71,7 +71,7 @@ export function CreatureWorkbenchModal({ open, onClose, initialCreatureId, onJum
             <p className="text-sm">{label(creature.kind)} · {'★'.repeat(creature.rank)}{creature.size?.length ? ` · ${creature.size.map((size) => size.toFixed(2)).join('–')} cm` : ''}
               {creature.price != null ? ` · ${t('handbook.price', { price: creature.price })}` : ''}</p>
             <p className="text-sm text-text-secondary">{creature.description && handbookName(creature.description, language)}</p>
-            {creature.highlights.length > 0 && <p className="rounded-lg bg-warning/15 p-2 text-sm text-text-primary">{creature.highlights.join(' · ')}</p>}
+            {creature.highlights.length > 0 && <p className="rounded-lg bg-warning/15 p-2 text-sm text-text-primary">{creature.highlights.map((h) => handbookText(h, language)).join(' · ')}</p>}
             <button type="button" onClick={() => toggle(creature.id)} aria-pressed={owned.has(creature.id)} className={handbookControl}>
               {t(owned.has(creature.id) ? 'handbook.labels.owned' : 'handbook.markOwned')}
             </button>
@@ -90,7 +90,7 @@ export function CreatureWorkbenchModal({ open, onClose, initialCreatureId, onJum
                 </div>
               ))}
             </dl>
-            <p className="text-sm">{creature.sources.join(' · ')}</p>
+            <p className="text-sm">{creature.sources.map((s) => handbookText(s, language)).join(' · ')}</p>
             <p className="text-xs text-text-secondary">{t('handbook.conditionsHint')}</p>
           </HandbookSection>
           {set && <HandbookSection title={`${t('handbook.collection')} · ${handbookName(set.names, language)}`}>

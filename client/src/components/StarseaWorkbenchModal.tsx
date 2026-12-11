@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHandbookProgress } from '@/hooks/useHandbookProgress';
-import { handbookName } from '@/utils/handbook';
+import { handbookName, handbookText } from '@/utils/handbook';
 import { creatureById } from '@/utils/handbookCreatures';
 import { getCompanions, neighborById } from '@/utils/handbookNeighbors';
 import { flowerTargets } from '@/utils/handbookFlowers';
@@ -153,8 +153,8 @@ function IsletDetails({ islet, visited, getRegion, onVisit, onHighlight, onSelec
         </div>
       </HandbookSection>
       {galaxy && <HandbookSection title={handbookName(galaxy.names, locale)}>
-        <p className="text-sm font-semibold">{galaxy.landform} · {galaxy.tree}</p>
-        <p className="whitespace-pre-line text-sm text-text-secondary">{galaxy.desc}</p>
+        <p className="text-sm font-semibold">{handbookText(galaxy.landform, language)} · {handbookText(galaxy.tree, language)}</p>
+        <p className="whitespace-pre-line text-sm text-text-secondary">{handbookText(galaxy.desc, language)}</p>
       </HandbookSection>}
     </div>
   );
