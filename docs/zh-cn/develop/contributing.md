@@ -1,6 +1,6 @@
 # 参与贡献与 PR 指南
 
-欢迎为 MaaPetit 提交问题修复、游戏机制适配、性能优化或文档改进。为减少评审往返并保护所有用户的本地配置与账号安全，提交 Pull Request 前请阅读以下协作约定。
+欢迎为 MaaPetit 提交问题修复、游戏机制适配、性能优化或文档改进。为减少评审往返并保护所有用户的本地配置与账号安全，提交 Pull Request 前请先查阅 [功能永久不予实现声明](non-goals.md) 确认提案未触及项目红线，并阅读以下协作约定。
 
 ## 开工前先认领，避免重复撞车
 
@@ -19,7 +19,7 @@
 ## 改动范围与仓库卫生边界
 
 - **最小改动原则**：不要在功能 PR 中对未触及的文件批量运行格式化工具、重排无关导入或重命名既有的公开配置键名（修改 `tasks/*.json` 与 `options/*.json` 中已发布的 `name` 会导致老用户 `config/mxu-MaaPetit.json` 中的保存项失效）。
-- **禁止提交个人本地 AI 辅助文件**：`scripts/release.py` 定义了严格的 `LOCAL_HELPER_PATTERNS` 过滤表。请勿向仓库提交个人开发环境生成的 `AGENTS*.md`、`CLAUDE*.md`、`GEMINI*.md`、`.agents/`、`.codex/`、`.claude/`、`.gemini/`、`.cursor/`、`.windsurf/`、`.mcp.json` 或 `.github/copilot-instructions.md` 等文件（仓库根目录下的 `ai/` 是随发行包公开给终端用户使用的标准 MCP 组件，不属于此类个人临时文件）。
+- **禁止提交个人本地 AI 辅助文件**：`scripts/release.py` 定义了严格的 `LOCAL_HELPER_PATTERNS` 过滤表。仓库根目录的 `AGENTS.md` 是面向所有协作者公开维护的项目规范，`ai/` 是随发行包公开给终端用户使用的标准 MCP 组件；除此之外，请勿向仓库提交个人开发环境生成的 `AGENTS.override.md`、`AGENTS.local.md`、`CLAUDE*.md`、`GEMINI*.md`、`.agents/`、`.codex/`、`.claude/`、`.gemini/`、`.cursor/`、`.windsurf/`、`.mcp.json` 或 `.github/copilot-instructions.md` 等个人规则与临时文件。
 - **禁止提交运行期产物与隐私数据**：确认 `git status` 中不包含 `.build/`、`artifacts/`、`config/`、`logs/`、`debug/`、测试生成的临时截图，以及任何硬编码的 Token、Webhook URL、本地绝对路径或未涂黑右下角玩家 UID 的游戏画面。
 
 ## 版本号与锁文件一致性规则
@@ -38,10 +38,11 @@
 
 ```powershell
 uv run --frozen python scripts/release.py check
-uv run --frozen python -m unittest discover -s tests -p "test_*.py" -v
+uv run --frozen ty check
+uv run --frozen pytest
 ```
 
-若改动涉及 `client/src/` 前端代码，额外运行 `pnpm --dir client run build`；若涉及 `client/src-tauri/` Rust 代码，额外运行 `cargo check --manifest-path client/src-tauri/Cargo.toml --locked` 与 `cargo test`。为新增的复杂识别逻辑、过滤规则或状态机补充对应的 `tests/test_*.py` 离线单测能显著加快合入速度。
+若改动涉及 `client/src/` 前端代码，额外运行 `pnpm --dir client test` 与 `pnpm --dir client run build`，并在 PR 描述中**务必附上打包构建后的实际界面截图**；若涉及 `client/src-tauri/` Rust 代码，额外运行 `cargo check --manifest-path client/src-tauri/Cargo.toml --locked` 与 `cargo test`。为新增的复杂识别逻辑、过滤规则或状态机补充对应的 `tests/test_*.py` 离线单测能显著加快合入速度。
 
 ### 游戏内实机运行验收
 
@@ -56,12 +57,13 @@ uv run --frozen python -m unittest discover -s tests -p "test_*.py" -v
 - **已验证的环境**：游戏分辨率与比例（如 `1920x1080` 16:9 窗口模式、`2560x1600` 16:10 全屏模式）、Windows 系统 HDR 开启/关闭状态、测试轮数与实际效果。
 - **未覆盖的范围**：如果你手头没有 16:10 显示器或 HDR 显示器导致某条分支尚未实机跑过，请在 PR 描述中明确标出「未实机执行」，便于维护者或其他贡献者协助补测。
 
-## 更新日志（`CHANGELOG.md`）记录规范
+## 更新日志（`changelog.d/`）记录规范
 
-凡是终端用户可感知的新增功能、交互调整或缺陷修复，请在 `CHANGELOG.md` 顶部的 `## [待发布]` 章节下补充简明记录（纯内部重构、测试补充或拼写修正可不写）：
+为避免多个 PR 同时修改根目录 `CHANGELOG.md` 顶部同一行而频繁触发合并冲突，凡是终端用户可感知的新增功能、交互调整、缺陷修复，或希望在更新日志中署名的内部重构，请在 `changelog.d/` 目录下新建独立的碎片文件（纯测试补充或 CI/模板调整可不写）：
 
-- 若顶部尚无 `## [待发布]` 标题，在最上方新建 `## [待发布]`（不要自己编造版本号或填写日期）。
-- 按既有三级分类（如 `### 新增`、`### 优化`、`### 修复`）用平实的一两句话写清对用户的实际影响与操作变化。
+- 文件命名格式为 `changelog.d/<简短英文标识>.<feat|opt|fix|refactor|docs>.md`，后缀决定最终汇总的分类（`.feat.md` 对应 `### ✨ 新功能`、`.opt.md` 对应 `### 🚀 优化`、`.fix.md` 对应 `### 🐛 Bug 修复`、`.refactor.md` 对应 `### ♻️ 重构`、`.docs.md` 对应 `### 📚 文档`）。
+- 文件内只写单级 `- ` 列表项（不要写版本号或 `###` 标题），用面向玩家的自然语言写清可见变化并附 `@你的GitHubID`，例如：`- (运行日志) 修复清空单个标签页日志时被防抖缓冲覆盖导致重启后复现的问题。 @your-id`。
+- 维护者触发发版工作流时，`scripts/publish_release.py prepare` 会自动把 `changelog.d/` 下的碎片与历史 `## [待发布]` 条目按分类合并进 `CHANGELOG.md` 并清理已发布的碎片。
 
 ## 开源许可与社区交流
 

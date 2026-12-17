@@ -8,21 +8,16 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-try:
-    from tests._support import ROOT, ensure_runtime_stubs
-except ImportError:
-    from _support import ROOT, ensure_runtime_stubs
-
-ensure_runtime_stubs()
-
-import client_config
-import task_control as tc_mod
-from daily.runtime import Runtime
-from navigation.controller import (
+from maapetit.agent import client_config
+from maapetit.agent import task_control as tc_mod
+from maapetit.agent.daily.runtime import Runtime
+from maapetit.agent.navigation.controller import (
     ForegroundInput,
     is_linux_controller_info,
     relative_camera,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class _Job:
@@ -68,7 +63,7 @@ class _FakeController:
         self.calls.append(("click", x, y))
         return _Job(self.succeeded)
 
-    def post_swipe(self, x1, y1, x2, y2, duration):
+    def post_swipe(self, x1, y1, x2, y2, duration, contact=0):
         self.calls.append(("swipe", x1, y1, x2, y2, duration))
         return _Job(self.succeeded)
 
@@ -128,7 +123,7 @@ class LinuxForegroundInputTests(unittest.TestCase):
         self.assertFalse(adapter.window_alive())
         self.assertFalse(adapter.foreground())
         self.assertFalse(adapter.capturable())
-        from navigation.models import GameWindowClosed
+        from maapetit.agent.navigation.models import GameWindowClosed
 
         with self.assertRaises(GameWindowClosed):
             adapter.check()
@@ -154,7 +149,7 @@ class LinuxForegroundInputTests(unittest.TestCase):
         self.assertFalse(adapter.buttons)
 
     def test_linux_rejects_side_buttons_instead_of_mapping_to_left(self) -> None:
-        from navigation.models import NavigationError
+        from maapetit.agent.navigation.models import NavigationError
 
         adapter = self._adapter()
         for button in (3, 4):
@@ -259,14 +254,6 @@ class LinuxSessionWaitTests(unittest.TestCase):
         session.wait(adapter, require_foreground=True)
         self.assertTrue(session.started)
 
-    def test_adapter_window_alive_falls_back_to_legacy_user32(self) -> None:
-        class Legacy:
-            user32 = SimpleNamespace(IsWindow=lambda hwnd: hwnd == 7)
-            hwnd = 7
-
-        self.assertTrue(tc_mod._adapter_window_alive(Legacy()))
-        self.assertFalse(tc_mod._adapter_window_alive(SimpleNamespace(user32=None, hwnd=None)))
-
     def test_runtime_disables_background_messages_on_linux(self) -> None:
         runtime = Runtime.__new__(Runtime)
         runtime.allow_background = True
@@ -298,7 +285,7 @@ class ClientConfigLinuxTests(unittest.TestCase):
 @unittest.skipIf(os.name == "nt", "Linux downgrade paths")
 class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
     def test_mouse_guard_short_circuits_without_win32_apis(self) -> None:
-        import mouse_guard
+        from maapetit.agent import mouse_guard
 
         self.assertIsNone(mouse_guard._apis())
         self.assertTrue(mouse_guard.yield_for_user_idle())
@@ -307,7 +294,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
 
     def test_claim_tasks_falls_back_to_post_input_text(self) -> None:
         import numpy as np
-        from action import claim_tasks
+        from maapetit.agent.action import claim_tasks
 
         self.assertIsNone(claim_tasks._get_clipboard_text())
         self.assertFalse(claim_tasks._set_clipboard_text("code"))
@@ -366,7 +353,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
         self.assertEqual(typed, ["CODE"])
 
     def test_close_game_reports_unsupported_platform(self) -> None:
-        from action import close_game
+        from maapetit.agent.action import close_game
 
         messages: list[str] = []
 
@@ -382,12 +369,14 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
             node_name="maapetit.close_game",
             task_detail=SimpleNamespace(task_id=1),
         )
-        with patch.object(close_game, "Runtime", FakeRuntime):
+        with patch.object(close_game, "Runtime", FakeRuntime), \
+             patch.object(close_game.sys, "platform", "linux"), \
+             patch.object(close_game.os, "name", "posix"):
             self.assertFalse(close_game.CloseGameAction().run(object(), argv))
         self.assertTrue(any("Windows" in message for message in messages))
 
     def test_start_game_action_uses_controller_connection(self) -> None:
-        from action import start_game
+        from maapetit.agent.action import start_game
 
         alive = SimpleNamespace(controller=SimpleNamespace(connected=True))
         dead = SimpleNamespace(controller=SimpleNamespace(connected=False))
@@ -395,10 +384,12 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
         self.assertFalse(start_game._is_hwnd_alive(dead))
 
     def test_start_game_bootstrap_skips_win32_enumeration(self) -> None:
-        import start_game
+        from maapetit.agent import start_game
 
-        self.assertFalse(start_game.focus_window(1))
-        self.assertIsNone(start_game.game_window())
+        with patch.object(start_game.sys, "platform", "linux"), \
+             patch.object(start_game.os, "name", "posix"):
+            self.assertFalse(start_game.focus_window(1))
+            self.assertIsNone(start_game.game_window())
 
 
 class InterfaceLinuxBindingTests(unittest.TestCase):
@@ -423,22 +414,34 @@ class InterfaceLinuxBindingTests(unittest.TestCase):
 
         self.assertEqual(
             interface["resource"][0]["controller"],
-            ["petit_windows", "petit_linux_gamescope", "petit_linux_portal"],
+            ["petit_windows", "petit_linux_gamescope", "petit_linux_portal", "petit_macos"],
         )
 
     def test_task_bindings_keep_windows_only_tasks_hidden(self) -> None:
-        expected = ["petit_windows", "petit_linux_gamescope", "petit_linux_portal"]
-        for filename in ("Routine.json", "Fishing.json", "Cooking.json", "Daily.json"):
+        expected = ["petit_windows", "petit_linux_gamescope", "petit_linux_portal", "petit_macos"]
+        windows_only = {"recipe_explore", "star_visit"}
+        for filename in ("Routine.json", "Fishing.json", "Cooking.json", "TreeChopping.json", "Daily.json"):
             data = json.loads((ROOT / "tasks" / filename).read_text(encoding="utf-8"))
             for task in data["task"]:
-                self.assertEqual(task["controller"], expected, f"{filename}:{task['name']}")
+                controllers = ["petit_windows"] if task["name"] in windows_only else expected
+                self.assertEqual(task["controller"], controllers, f"{filename}:{task['name']}")
 
         for filename in ("StartGame.json", "CloseGame.json"):
             data = json.loads((ROOT / "tasks" / filename).read_text(encoding="utf-8"))
             entries = data.get("task") or data.get("pretask") or []
             self.assertTrue(entries, filename)
             for task in entries:
-                self.assertEqual(task["controller"], ["petit_windows"], filename)
+                for linux_ctrl in ("petit_linux_gamescope", "petit_linux_portal"):
+                    self.assertNotIn(linux_ctrl, task["controller"], filename)
+
+    def test_start_game_pretask_uses_the_packaged_module(self) -> None:
+        from importlib.util import find_spec
+
+        data = json.loads((ROOT / "tasks" / "StartGame.json").read_text(encoding="utf-8"))
+        pretask = next(task for task in data["pretask"] if task["name"] == "start_game")
+        self.assertEqual(pretask["exec"], "./python/python.exe")
+        self.assertEqual(pretask["args"], ["-m", "maapetit.agent.start_game"])
+        self.assertIsNotNone(find_spec(pretask["args"][1]))
 
     def test_linux_controller_i18n_keys_exist(self) -> None:
         expected = {

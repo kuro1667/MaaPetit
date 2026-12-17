@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { ImageOff } from 'lucide-react';
 import clsx from 'clsx';
 import { aggregatorIconFallback, type AggregatorItemIcon } from '@/components/aggregator/aggregatorIcons';
 import { resolveHandbookIcon } from '@/utils/handbookIcons';
@@ -57,7 +58,9 @@ function IconImage({ icon, cdnFallback, placeholder, size }: {
 export function HandbookItemIcon({ name, size = 48, rounded = false, className, fallbackIcon }: HandbookItemIconProps) {
   const icon = resolveHandbookIcon(name);
   const cdnFallback = resolveHandbookFallbackIcon(name);
-  const placeholder = fallbackIcon ?? Array.from(name.trim())[0] ?? '·';
+  const placeholder = fallbackIcon ?? (
+    <ImageOff className="h-2/5 w-2/5 opacity-70" strokeWidth={1.75} />
+  );
   const key = icon?.url ?? cdnFallback;
   return (
     <span aria-hidden="true" style={{ width: size, height: size }} className={clsx(

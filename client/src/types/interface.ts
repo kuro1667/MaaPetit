@@ -275,9 +275,9 @@ export interface InputItem {
   verify?: string;
   pattern_msg?: string;
   /**
-   * MXU 扩展：输入控件类型，'file' 会渲染文件选择器，'time' 会渲染时间选择器
+   * MXU 扩展：输入控件类型，'file' / 'directory' 渲染文件 / 文件夹选择器，'time' 渲染时间选择器
    */
-  input_type?: 'text' | 'file' | 'time' | 'key';
+  input_type?: 'text' | 'file' | 'directory' | 'time' | 'key' | 'movement_steps';
   /** MXU 扩展：输入框占位提示文本（i18n key） */
   placeholder?: string;
   /** MXU 扩展：密码字段；启用后 UI 掩码显示，配置加密存储，日志/遥测脱敏 */
@@ -396,7 +396,7 @@ export type OptionValue =
   | {
       type: 'input';
       values: Record<string, string>;
-      /** 密码字段密文（持久化用，XOR + Base64）；运行时 values 中为明文 */
+      /** 密码字段密文（落盘使用 enc:v2:）；运行时 values 中为明文 */
       encryptedValues?: Record<string, string>;
     }
   | {
@@ -455,6 +455,11 @@ export interface Instance {
   savedDevice?: SavedDeviceInfo;
   selectedTasks: SelectedTask[];
   isRunning: boolean;
+  /** Runtime only. Never persisted with the task configuration. */
+  activeRunId?: string;
+  activeRunStartedAt?: number;
+  /** 本轮自动流启动时已有的截图尺寸，不随配置保存。 */
+  runFrameSize?: string;
   // 定时执行策略列表
   schedulePolicies?: SchedulePolicy[];
   preActions?: ActionConfig[];

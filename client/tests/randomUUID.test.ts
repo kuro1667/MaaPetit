@@ -132,7 +132,7 @@ describe('randomUUID non-secure context compatibility', () => {
     const taskIds = await maaService.startTasks(
       'inst-lan',
       [{ entry: 'MaaPetit_CoastalFishing', pipeline_override: '{}' }],
-      [{ child_exec: './python/python.exe', child_args: ['-u', './agent/main.py'] }],
+      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'maapetit.agent'] }],
       'D:\\MaaPetit',
     );
 
@@ -144,15 +144,6 @@ describe('randomUUID non-secure context compatibility', () => {
       { pi_envs: Record<string, string> },
     ];
     expect(endpoint).toBe('/maa/instances/inst-lan/tasks/start');
-    const plan = JSON.parse(body.pi_envs.PI_MAAPETIT_RUN_PLAN) as {
-      schema_version: number;
-      id: string;
-      instance: string;
-      entries: string[];
-    };
-    expect(plan.schema_version).toBe(1);
-    expect(plan.instance).toBe('inst-lan');
-    expect(plan.entries).toEqual(['MaaPetit_CoastalFishing']);
-    expect(plan.id).toMatch(UUID_V4_RE);
+    expect(body.pi_envs?.PI_MAAPETIT_RUN_PLAN).toBeUndefined();
   });
 });

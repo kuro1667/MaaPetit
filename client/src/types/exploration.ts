@@ -60,6 +60,13 @@ export const explorationFeatures = [
     defaultValue: false,
   },
   {
+    key: 'AssistHarvestStats',
+    category: 'activity' as ExplorationCategory,
+    label: '常驻收获统计',
+    description: '常驻监测左侧获得提示与焕彩对白，自动记录手动或辅助获得的钓鱼、赶海与捕虫收获。',
+    defaultValue: true,
+  },
+  {
     key: 'AssistRhythm',
     category: 'activity' as ExplorationCategory,
     label: '自動リズムチャレンジ',
@@ -71,6 +78,13 @@ export const explorationFeatures = [
     category: 'activity' as ExplorationCategory,
     label: '料理アシスト',
     description: '料理時に Esc で演出をスキップし、「アイテムゲット」画面を自動で閉じます（マウスを奪いません）。',
+    defaultValue: false,
+  },
+  {
+    key: 'AssistCrafting',
+    category: 'activity' as ExplorationCategory,
+    label: '辅助制作',
+    description: '手工制作确认后自动按 Esc 跳过制作动画并点「继续制作」回到图桌列表，不误伤其他过场。',
     defaultValue: false,
   },
   {
