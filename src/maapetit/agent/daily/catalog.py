@@ -98,7 +98,7 @@ def resident_name_candidates(name: str) -> tuple[str, ...]:
 
 # 对话气泡左上肩部说话人名牌胶囊 ROI（1280x720 基准，y=488..540 位于气泡正文 y=535 上沿之上）。
 DIALOGUE_SPEAKER_ROI: tuple[int, int, int, int] = (330, 488, 250, 52)
-_CJK_SPEAKER_RE = re.compile(r"^[\u4e00-\u9fff]{2,5}$")
+_CJK_SPEAKER_RE = re.compile(r"^[\u3040-\u30ff\u31f0-\u31ff\u30fc\u4e00-\u9fff]{2,8}$")
 _SPEAKER_SENTENCE_PUNCT = frozenset("。！？!?，,、；;…")
 _NON_SPEAKER_LABELS = frozenset({
     "请输入", "取消", "确认", "确定", "跳过", "继续", "对话", "提示", "自动", "历史", "关闭", "返回",

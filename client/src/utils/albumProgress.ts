@@ -5,6 +5,10 @@ import { CROP_CATALOG } from './cropPlantingData';
 import { CUISINE_RECIPES, LEGACY_RECIPE_ID_MAP } from './cuisineRecipes';
 import { flowerTargets } from './handbookFlowers';
 import { flowerKey, getFlowerIconName } from './flowerHybrid';
+import { JA_COLOR_NAMES, JA_FAMILY_COLOR_NAMES, JA_FLOWER_FAMILY_NAMES } from './flowerHybridJa';
+import { JA_RECIPE_NAMES } from './cuisineRecipesJa';
+import { translateCropFruitNameJa } from './cropPlantingJa';
+import { lookupHandbookJa } from './handbookJa';
 
 export type AlbumTab = 'fish' | 'land' | 'star' | 'crop' | 'flower' | 'dishes';
 export type AlbumSectionKey = 'creature' | 'plant' | 'dishes';
@@ -217,7 +221,14 @@ export function planAlbumSync(results: AlbumResults, overwrite: boolean): AlbumS
 
   const allowFuzzy = !overwrite;
   const creatureCatalog = (kind: string): [string, string][] =>
-    creatures.filter((c) => c.kind === kind).map((c) => [c.names['zh-CN'], c.id]);
+    creatures
+      .filter((c) => c.kind === kind)
+      .flatMap((c) => {
+        const pairs: [string, string][] = [[c.names['zh-CN'], c.id]];
+        const ja = lookupHandbookJa(c.names['zh-CN']);
+        if (ja && ja !== c.names['zh-CN']) pairs.push([ja, c.id]);
+        return pairs;
+      });
 
   const resolved: Partial<Record<AlbumTab, { ids: Id[]; summary: AlbumTabSummary }>> = {
     fish: resolveTab('fish', results, creatureCatalog('fish'), allowFuzzy) ?? undefined,
@@ -227,7 +238,14 @@ export function planAlbumSync(results: AlbumResults, overwrite: boolean): AlbumS
       resolveTab(
         'crop',
         results,
-        CROP_CATALOG.flatMap((c) => c.fruits.map((f) => [f.name, f.id] as [string, number])),
+        CROP_CATALOG.flatMap((c) =>
+          c.fruits.flatMap((f) => {
+            const pairs: [string, number][] = [[f.name, f.id]];
+            const ja = lookupHandbookJa(f.name) ?? translateCropFruitNameJa(f.name);
+            if (ja && ja !== f.name) pairs.push([ja, f.id]);
+            return pairs;
+          }),
+        ),
         allowFuzzy,
       ) ?? undefined,
     flower:
@@ -241,6 +259,14 @@ export function planAlbumSync(results: AlbumResults, overwrite: boolean): AlbumS
           if (family === 'portulaca') {
             pairs.push([iconName.replace('大花马齿苋', '马齿苋'), id]);
           }
+          const jaExact = lookupHandbookJa(iconName);
+          if (jaExact) pairs.push([jaExact, id]);
+          const jaColor = JA_FAMILY_COLOR_NAMES[family]?.[color] ?? JA_COLOR_NAMES[color];
+          const jaFamily = JA_FLOWER_FAMILY_NAMES[family];
+          if (jaColor && jaFamily) {
+            pairs.push([`${jaColor}の${jaFamily}`, id]);
+            pairs.push([`${jaColor}${jaFamily}`, id]);
+          }
           return pairs;
         }),
         allowFuzzy,
@@ -249,7 +275,12 @@ export function planAlbumSync(results: AlbumResults, overwrite: boolean): AlbumS
       resolveTab(
         'dishes',
         results,
-        CUISINE_RECIPES.map((r) => [r.name, r.id]),
+        CUISINE_RECIPES.flatMap((r) => {
+          const pairs: [string, string][] = [[r.name, r.id]];
+          const ja = JA_RECIPE_NAMES[r.name] ?? lookupHandbookJa(r.name);
+          if (ja && ja !== r.name) pairs.push([ja, r.id]);
+          return pairs;
+        }),
         allowFuzzy,
       ) ?? undefined,
   };
