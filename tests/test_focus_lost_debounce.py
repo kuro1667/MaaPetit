@@ -197,8 +197,8 @@ class FocusLostDebounceTests(unittest.TestCase):
         self.assertEqual(
             context.notifications,
             [
-                "游戏已离开前台，任务暂停；切回星布谷地后自动继续。",
-                "游戏已回到前台，任务继续。",
+                "ゲームが非アクティブになったため一時停止しました。『プチプラネット』へ戻ると自動再開します。",
+                "ゲームが前面に戻ったため、タスクを再開します。",
             ],
         )
         self.assertEqual(session.generation, 1)
