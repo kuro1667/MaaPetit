@@ -1,6 +1,8 @@
 import viNames from '@/data/handbook/viNames.json';
 import i18n from '@/i18n';
 import { lookupHandbookExtraJa, lookupHandbookJa } from './handbookJa';
+import { JA_CROP_NAMES, translateCropFruitNameJa } from './cropPlantingJa';
+import { JA_RECIPE_NAMES } from './cuisineRecipesJa';
 import { matchesPinyinQuery } from './pinyinSearch';
 
 export interface HandbookNames {
@@ -64,10 +66,23 @@ export function neighborBondUnlock(unlock: string, t: (key: string, options?: Re
   return unlock;
 }
 
+function lookupItemJa(zhName: string): string | undefined {
+  const direct = lookupHandbookJa(zhName) ?? JA_CROP_NAMES[zhName] ?? JA_RECIPE_NAMES[zhName];
+  if (direct) return direct;
+  if (zhName.endsWith('种子')) {
+    const base = zhName.slice(0, -2);
+    const baseJa = lookupHandbookJa(base) ?? JA_CROP_NAMES[base];
+    if (baseJa) return `${baseJa}の種`;
+  }
+  const fruitJa = translateCropFruitNameJa(zhName);
+  if (fruitJa && fruitJa !== zhName) return fruitJa;
+  return undefined;
+}
+
 /** Picks a game item name for the UI language; falls back to English when no official name exists. */
 export function localizedItemName(zhName: string, enName: string | undefined | null, language: string): string {
   if (language.toLowerCase().startsWith('zh')) return zhName;
-  if (isJapaneseLanguage(language)) return lookupHandbookJa(zhName) || enName || zhName;
+  if (isJapaneseLanguage(language)) return lookupItemJa(zhName) || enName || zhName;
   if (isVietnameseLanguage(language)) return VI_NAMES[zhName] || enName || zhName;
   return enName || zhName;
 }
