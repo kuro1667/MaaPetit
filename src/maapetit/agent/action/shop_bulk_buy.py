@@ -37,7 +37,7 @@ ITEM_EXACT_NAMES: dict[str, frozenset[str]] = {
     "milk": frozenset(("奶", "milk", "ミルク", "牛乳")),
 }
 
-GROCERY_TAB_KEYWORDS = ("杂货小物", "Groceries", "Sundries", "General", "雑貨", "日用品")
+GROCERY_TAB_KEYWORDS = ("杂货小物", "Groceries", "Sundries", "General", "雑貨や食品", "雑貨", "日用品")
 NON_GROCERY_SHOP_TAB_KEYWORDS = (
     "备忘所需",
     "缤纷园艺",
@@ -52,7 +52,7 @@ NON_GROCERY_SHOP_TAB_KEYWORDS = (
     "メモ",
 )
 MODAL_HEADER_TITLES = ("购买物品", "purchase item", "purchase", "アイテム購入", "購入確認", "購入")
-MODAL_BUY_BUTTON_LABELS = frozenset(("购买", "buy", "購入", "購入する"))
+MODAL_BUY_BUTTON_LABELS = frozenset(("购买", "buy", "買う", "購入", "購入する"))
 MODAL_FORBIDDEN_KEYWORDS = (
     "充值",
     "兑换",
