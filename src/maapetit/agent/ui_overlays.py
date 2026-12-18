@@ -29,8 +29,18 @@ _ENGLISH_OVERLAY_FORBID_RE = re.compile(
     r"(?:exit|quit)(?: the)? game)\b"
 )
 _ENGLISH_REWARD_TITLES = ("items obtained", "obtained items", "rewards obtained", "rewards received")
-MULTIPLAYER_VITALITY_EXHAUSTED_KEYWORDS = ("联机生机值已耗尽",)
-NO_STAMINA_KEYWORDS = ("没有力气时无法使用工具", "out of strength")
+MULTIPLAYER_VITALITY_EXHAUSTED_KEYWORDS = (
+    "联机生机值已耗尽",
+    "マルチ活力がなくなりました",
+    "活力がなくなりました",
+)
+NO_STAMINA_KEYWORDS = (
+    "没有力气时无法使用工具",
+    "out of strength",
+    "スタミナがないときは",
+    "スタミナがない",
+    "スタミナ不足",
+)
 _PASS_TRADITIONAL = str.maketrans(
     "種贈禮點擊處領獎勵購買續費儲值離開遊戲兌換刪棄賣過獲該確認",
     "种赠礼点击处领奖励购买续费充值离开游戏兑换删弃卖过获该确认",
@@ -69,6 +79,10 @@ _DAILY_CARD_PROMPTS = (
     "点击屏幕领取",
     "点击领取奖励",
     "领取今日奖励",
+    "画面を押して受け取る",
+    "タップして受け取る",
+    "クリックして受け取る",
+    "任意の場所をタップして受け取る",
 )
 _REWARD_CONTINUE_PROMPTS = (
     "点击屏幕继续",
@@ -77,12 +91,20 @@ _REWARD_CONTINUE_PROMPTS = (
     "点击任意处继续",
     "点击任意区域继续",
     "点击继续",
+    "画面を押して続ける",
+    "画面をタップして続ける",
+    "画面をクリックして続ける",
+    "タップして続ける",
+    "クリックして続ける",
 )
 BLOCKING_OVERLAY_PROMPT_KEYWORDS = _DAILY_CARD_PROMPTS + _REWARD_CONTINUE_PROMPTS
 BLOCKING_MONTHLY_CARD_CLAIM_KEYWORDS = _DAILY_CARD_TITLES + _DAILY_CARD_PROMPTS
-BLOCKING_PURCHASE_FORBID_KEYWORDS = ("购买", "充值", "支付")
-BLOCKING_OVERLAY_FORBID_KEYWORDS = ("购买", "续费", "充值", "支付", "前往", "退出游戏", "确定退出")
-BLOCKING_EXIT_FORBID_KEYWORDS = ("退出游戏", "确定退出")
+BLOCKING_PURCHASE_FORBID_KEYWORDS = ("购买", "充值", "支付", "購入", "チャージ", "決済", "課金")
+BLOCKING_OVERLAY_FORBID_KEYWORDS = (
+    "购买", "续费", "充值", "支付", "前往", "退出游戏", "确定退出",
+    "購入", "更新", "チャージ", "決済", "課金", "移動", "ゲームを終了", "終了確認",
+)
+BLOCKING_EXIT_FORBID_KEYWORDS = ("退出游戏", "确定退出", "ゲームを終了", "終了確認")
 FRIEND_SUMMARY_KEYWORDS = ("好友互动总结", "难忘的互动记录", "更多卫星待解锁")
 PHONE_MENU_APP_KEYWORDS = (
     "奇物商城",
@@ -96,6 +118,15 @@ PHONE_MENU_APP_KEYWORDS = (
     "星订单",
     "备忘录",
     "小街角",
+    "ルミーマート",
+    "ルミーテレショップ",
+    "イベント",
+    "イベントセンター",
+    "ルミートレイル",
+    "万象フォリオ",
+    "Yoohoo",
+    "スターオーダー",
+    "メモ",
 )
 QUICK_FOOD_PANEL_KEYWORDS = ("力气耗尽时可依次食用",)
 # Feature-guide dialogs (e.g. 「什么是「印象灯塔」？」) end in a single safe acknowledgement pill.
@@ -107,11 +138,16 @@ GUIDE_CONFIRM_BUTTON_KEYWORDS = (
     "明白了",
     "好的",
     "gotit",
+    "わかりました",
+    "わかった",
+    "了解",
 )
 # Any of these next to an acknowledgement pill means the dialog is not a read-only guide.
 GUIDE_CONFIRM_FORBID_KEYWORDS = (
     "购买", "续费", "充值", "支付", "前往", "退出游戏", "确定退出",
     "取消", "消耗", "分解", "删除", "放弃",
+    "購入", "更新", "チャージ", "決済", "課金", "移動", "ゲームを終了", "終了確認",
+    "キャンセル", "消費", "分解", "削除", "放棄",
 )
 
 CENTER_TOAST_ROI = (260, 110, 760, 250)
