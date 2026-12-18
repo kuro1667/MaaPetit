@@ -157,7 +157,7 @@ class RecipeHintAction(CustomAction):
                         view[12:47, capability_x:capability_x + capability_w]
                     ))
                     if (vision.detect_cook_button(view) or vision.detect_explore_button(view)
-                            or any(kw in cap_text for kw in ("烹饪能力", "料理レベル", "料理スキル", "クッキング"))):
+                            or any(kw in cap_text for kw in ("烹饪能力", "シェフレベル", "料理レベル", "料理スキル", "クッキング"))):
                         waiting = False
                     elif game_is_foreground(hwnd) and not runtime.stopped:
                         overlay.display(hwnd, "等待进入烹饪界面\n请打开烹饪界面并选择待掌握菜谱")

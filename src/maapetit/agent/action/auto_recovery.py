@@ -34,7 +34,7 @@ _PHONE_APP_ANCHORS = frozenset((
     "スターオーダー", "万象フォリオ", "メモ", "星海旅行", "星の海の旅", "スターマーケット", "カメラ",
 ))
 _FRIEND_APP_LABELS = frozenset(("友呼", "Yoohoo", "yoohoo"))
-_FRIEND_TAB_LABELS = frozenset(("星空好友", "スターフレンド", "フレンド"))
+_FRIEND_TAB_LABELS = frozenset(("星空好友", "星空フレンド", "スターフレンド", "フレンド"))
 _FRIEND_REQUEST_KEYWORDS = ("好友申请", "フレンド申請")
 _HOME_BUTTON_LABELS = frozenset(("回家", "帰る", "帰還", "ホームに戻る", "自分の星に戻る"))
 _HOME_CONFIRM_LABELS = frozenset(("确认", "確認", "はい", "OK"))
@@ -145,15 +145,24 @@ def open_recovery_friend_list(runtime: Runtime, *, expired: Callable[[], bool] =
     return False
 
 
+_FRIEND_UI_LABEL_ALIASES: dict[str, frozenset[str]] = {
+    "星空好友": _FRIEND_TAB_LABELS,
+    "互动": frozenset(("互动", "交流")),
+    "拜访星球": frozenset(("拜访星球", "星を訪問", "星に訪問")),
+}
+_VISIT_REQUEST_SENT_KEYWORDS = ("访问请求已发出", "訪問リクエストを送信", "訪問申請を送信")
+
+
 def _click_friend_ui_label(
     runtime: Runtime, label: str, roi: tuple[int, int, int, int], *, post_delay: float = 0.65,
     expired: Callable[[], bool] = _no_deadline,
 ) -> bool:
     """Locate a unique, exact label before clicking; wait for the page to settle."""
+    accepted = _FRIEND_UI_LABEL_ALIASES.get(label, frozenset((label,)))
     for attempt in range(6):
         if expired() or runtime.stopped:
             return False
-        hits = [hit for text, hit in _read_labels(runtime, roi) if text == label]
+        hits = [hit for text, hit in _read_labels(runtime, roi) if text in accepted]
         if expired() or runtime.stopped:
             return False
         if len(hits) == 1:
@@ -185,7 +194,7 @@ def _wait_for_visit_result(
             return "rejected", rejection
         if _has_visit_skip_prompt(labels):
             return "arrived", None
-        if not request_logged and _VISIT_REQUEST_SENT in text:
+        if not request_logged and any(kw in text for kw in _VISIT_REQUEST_SENT_KEYWORDS):
             request_logged = True
             runtime.log("自动复位：访问请求已发出，正在等待回应或到达提示。")
         remaining = deadline - task_time.monotonic()

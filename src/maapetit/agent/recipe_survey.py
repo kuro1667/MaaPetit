@@ -37,7 +37,10 @@ def read_card(frame, vision, read_text):
         # Ingredient pickers and free cooking share the cook button.
         label = read_text(frame[652:706, 80:218])
         label_compact = label.replace(" ", "")
-        if not any(kw in label_compact for kw in ("切换至自由烹饪", "自由料理", "フリー料理", "自由調理")):
+        if not any(
+            kw in label_compact
+            for kw in ("切换至自由烹饪", "フリーモード", "フリースタイル", "自由料理", "フリー料理", "自由調理")
+        ):
             return None
         state = "已掌握"
     else:
