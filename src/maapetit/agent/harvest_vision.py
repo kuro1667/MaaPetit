@@ -55,21 +55,26 @@ _TOAST_SIG_MIN_BRIGHT_PX = 12
 _TOAST_SIG_MAX_XOR_RATIO = 0.10
 
 _LEADING_PREFIX_RE = re.compile(
-    r"^(?:恭喜)?(?:获得了?|钓到了?|钓上了?|抓到了?|捕到了?|捉到了?|夹到了?|捕获了?|捡到了?|拾到了?|[+＋]\s*\d+)\s*"
+    r"^(?:恭喜)?(?:获得了?|钓到了?|钓上了?|抓到了?|捕到了?|捉到了?|夹到了?|捕获了?|捡到了?|拾到了?|"
+    r"獲得|入手|ゲット|捕まえた|つかまえた|釣った|見つけた|[+＋]\s*\d+)\s*"
 )
-_TRAILING_QTY_RE = re.compile(r"\s*(?:[xX×*＋+]\s*\d+|\d+\s*[条尾个只份])+$")
-_RADIANT_SUFFIX_RE = re.compile(r"(?:的?焕彩个体|[（(\[【·•\s]+焕彩[）)\]】]?|的?焕彩$).*$")
+_TRAILING_QTY_RE = re.compile(r"\s*(?:[xX×*＋+]\s*\d+|\d+\s*[条尾个只份匹個休体羽枚杯])+$")
+_RADIANT_SUFFIX_RE = re.compile(
+    r"(?:的?焕彩个体|[（(\[【·•\s]+(?:焕彩|シャイニー|色違い)[）)\]】]?|的?焕彩$|の?シャイニー(?:個体)?$).*$"
+)
 _ENGLISH_GAIN_PREFIX_RE = re.compile(r"^(?:obtained|received|caught|captured|found)\s*:?\s+", re.IGNORECASE)
 _ENGLISH_RADIANT_LABEL_RE = re.compile(r"\s*[\[(（]\s*radiant\s*[\])）]\s*$", re.IGNORECASE)
-_NON_NAME_CHARS_RE = re.compile(r"[^\u4e00-\u9fffA-Za-z0-9·•\-]")
-_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_NON_NAME_CHARS_RE = re.compile(r"[^\u3040-\u30ff\u31f0-\u31ff\u30fc\u4e00-\u9fffA-Za-z0-9·•\-]")
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\u30fc\u4e00-\u9fff]")
 _SENTENCE_END_RE = re.compile(r"[。！？!][\"'”’」』】》）)]*$")
 
 _CREATURE_CATCH_CUE_RE = re.compile(
     r"(?:第一次(?:钓到|钓上|抓到|捕到|捉到|夹到|拾到|捡到|发现|找到|获得|捕获)了?|"
-    r"钓到了|钓上了|抓到了|捕到了|捉到了|夹到了|捕获了|竟然是少见的|是少见的|上钩了|……是)"
+    r"钓到了|钓上了|抓到了|捕到了|捉到了|夹到了|捕获了|竟然是少见的|是少见的|上钩了|……是|"
+    r"捕まえた|つかまえた|捕獲した|釣った|釣り上げた|つり上げた|見つけた|みつけた|"
+    r"ゲットした?|獲得した?|手に入れた|採った|獲った|珍しい|めずらしい|シャイニー)"
 )
-_NEW_CATCH_CUE_RE = re.compile(r"(?:第一次|首次|初次|新图鉴)")
+_NEW_CATCH_CUE_RE = re.compile(r"(?:第一次|首次|初次|新图鉴|初めて|はじめて|初獲得|新図鑑|図鑑に登録)")
 _ENGLISH_CATCH_CUE_RE = re.compile(
     r"\b(?:my first|caught a radiant variant of|i(?:ve)? (?:just )?(?:caught|captured|found|collected)|"
     r"(?:what a catch|a catch|got you)|new radiant glow)\b"
@@ -285,6 +290,9 @@ def extract_creature_dialogue_info(texts: Iterable[str]) -> CreatureCatchObserva
     entry = match_known_creature_at_tail(catch_clause_core)
     if entry is None:
         entry = match_known_creature_in_text(catch_clause_core, prefer_rightmost=True)
+    if entry is None:
+        # Japanese SOV sentences place the creature name before the catch verb (e.g. 「〇〇を捕まえた！」).
+        entry = match_known_creature_in_text(_RADIANT_SUFFIX_RE.sub("", compact), prefer_rightmost=True)
     if entry is None:
         return None
 
