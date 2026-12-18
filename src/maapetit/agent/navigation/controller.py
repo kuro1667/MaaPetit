@@ -786,7 +786,7 @@ class Win32ForegroundInput(ForegroundInput):
             raise NavigationError("无法确认连接窗口的标题，导航已停止。")
         title = ctypes.create_unicode_buffer(length+1)
         if (not self.user32.GetWindowTextW(self.hwnd, title, len(title))
-                or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地)\s*", title.value)):
+                or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地|プチプラネット|星のプチプラネット)\s*", title.value)):
             raise NavigationError("当前连接的窗口不是星布谷地，导航已停止，请检查连接对象。")
         self._register_active_session()
 

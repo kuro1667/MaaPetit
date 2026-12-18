@@ -474,7 +474,10 @@ def category_locked(frame, read):
     if catalog_cards(frame) or locked_rows(frame):
         return False
     message = "".join(read(frame, (60, 360, 315, 50)))
-    return "烹饪能力" in message and "级后解锁" in message
+    return (
+        ("烹饪能力" in message and "级后解锁" in message)
+        or (any(k in message for k in ("料理レベル", "料理スキル", "クッキング")) and "解放" in message)
+    )
 
 
 def settled_catalog(rt, capture, frame):
@@ -773,14 +776,16 @@ class _ExploreSession:
         return name if name in self.recipes else None
 
     def free_screen(self, frame):
-        return "退出自由烹饪" in self.texts(frame, (65, 654, 153, 44))
+        joined = "".join(self.texts(frame, (65, 654, 153, 44)))
+        return any(kw in joined for kw in ("退出自由烹饪", "自由料理を終了", "フリー料理を終了", "自由調理を終了"))
 
     def inventory_category(self, frame):
         roi = (99, 111, 145, 29) if self.free_target or self.batch else (99, 181, 145, 29)
         return self.enlarged_text(frame, roi)
 
     def is_catalog(self, frame):
-        return "烹饪能力" in self.texts(frame, (1038, 12, 115, 35))
+        joined = "".join(self.texts(frame, (1038, 12, 115, 35)))
+        return any(kw in joined for kw in ("烹饪能力", "料理レベル", "料理スキル", "クッキング"))
 
     def snapshot(self):
         if self.rt.stopped or self.evidence >= 5:
@@ -879,7 +884,8 @@ class _ExploreSession:
         frame = rt.capture()
         if self.free_target:
             if not self.free_screen(frame):
-                if "切换至自由烹饪" not in self.texts(frame, (50, 650, 174, 53)):
+                switch_joined = "".join(self.texts(frame, (50, 650, 174, 53)))
+                if not any(kw in switch_joined for kw in ("切换至自由烹饪", "自由料理に切替", "フリー料理", "自由調理")):
                     return self.stop("请在菜谱列表或自由烹饪界面启动该模式。")
                 if not rt.click(36, 686) or not self.free_screen(rt.capture()):
                     return self.stop("未确认已进入自由烹饪。")

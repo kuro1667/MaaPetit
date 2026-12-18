@@ -7,8 +7,11 @@ from maapetit.agent.img_types import Frame
 from .catalog import PHONE_APPS
 from .runtime import FULL_ROI, OCRHit, Runtime
 
-EXIT_DIALOG_KEYWORDS = ("退出游戏", "返回登录", "确定退出", "离开游戏")
-CANCEL_KEYWORDS = ("取消", "继续游戏", "返回")
+EXIT_DIALOG_KEYWORDS = (
+    "退出游戏", "返回登录", "确定退出", "离开游戏",
+    "ゲームを終了", "タイトルに戻る", "終了しますか", "ログアウト",
+)
+CANCEL_KEYWORDS = ("取消", "继续游戏", "返回", "キャンセル", "ゲームを続ける", "戻る")
 POPUP_DISMISS_KEYWORDS = (
     "点击任意处领取奖励",
     "点击任意位置领取奖励",
@@ -26,12 +29,21 @@ POPUP_DISMISS_KEYWORDS = (
     "点击任意区域继续",
     "点击屏幕继续",
     "点击继续",
+    "画面を押して続ける",
+    "画面をタップして続ける",
+    "タップして続ける",
+    "クリックして続ける",
     "我知道了",
     "知道了",
+    "わかりました",
     "确定",
     "确认",
+    "確認",
     "跳过",
+    "スキップ",
+    "Skip",
     "关闭",
+    "閉じる",
 )
 REWARD_CLAIM_KEYWORDS = (
     "一键领取",
@@ -41,6 +53,11 @@ REWARD_CLAIM_KEYWORDS = (
     "领取奖励",
     "领取",
     "签到",
+    "一括受取",
+    "すべて受け取る",
+    "受け取る",
+    "受取",
+    "ログインボーナス",
 )
 SAFE_EMPTY_POINT = (640, 680)
 
@@ -67,7 +84,10 @@ class GameUI:
 
     def _dismiss_exit_dialog(self, hits: Sequence[OCRHit]) -> bool:
         joined = "".join(hit.text for hit in hits)
-        if any(kw in joined for kw in ("重新连接", "网络异常", "网络波动", "请重新登录")):
+        if any(
+            kw in joined
+            for kw in ("重新连接", "网络异常", "网络波动", "请重新登录", "再接続", "ネットワークエラー", "通信エラー", "再ログイン")
+        ):
             return False
         if any(any(kw in hit.text for kw in EXIT_DIALOG_KEYWORDS) for hit in hits):
             for kw in CANCEL_KEYWORDS:
@@ -83,7 +103,7 @@ class GameUI:
         """Dismiss modal popups / reward confirmation overlays without exiting the game."""
         dismissed = 0
         keywords = (
-            ("领取", *POPUP_DISMISS_KEYWORDS) if allow_claim else POPUP_DISMISS_KEYWORDS
+            ("领取", "受け取る", "受取", *POPUP_DISMISS_KEYWORDS) if allow_claim else POPUP_DISMISS_KEYWORDS
         )
         for _ in range(max_attempts):
             if self.runtime.stopped:
@@ -98,7 +118,13 @@ class GameUI:
                 for hit in hits:
                     if kw in hit.text:
                         # Avoid clicking makeup sign-in or destructive buttons.
-                        if any(danger in hit.text for danger in ("补签", "购买", "充值", "支付", "续费", "退出")):
+                        if any(
+                            danger in hit.text
+                            for danger in (
+                                "补签", "购买", "充值", "支付", "续费", "退出",
+                                "補填", "購入", "チャージ", "支払い", "決済", "終了",
+                            )
+                        ):
                             continue
                         if kw in (
                             "点击任意处领取奖励",

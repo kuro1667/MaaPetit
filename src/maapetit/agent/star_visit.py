@@ -296,7 +296,10 @@ def _wait_for_arrival(rt: Runtime, *, timeout: float = 90.0, expired: Callable[[
         if reason:
             rt.log(f"星空码拜访失败：{reason}，不重复请求。")
             return False
-        if not pending and re.search(r"(?:访问|拜访)请求已(?:发出|发送)|已发送(?:访问|拜访)请求", text):
+        if not pending and re.search(
+            r"(?:访问|拜访)请求已(?:发出|发送)|已发送(?:访问|拜访)请求|訪問リクエストを送信|訪問申請を送信",
+            text,
+        ):
             pending = True
             rt.log("星空码拜访：请求已发出，等待对方回应。")
         if panel(frame) is None:
@@ -307,8 +310,11 @@ def _wait_for_arrival(rt: Runtime, *, timeout: float = 90.0, expired: Callable[[
                 return True
             # Some visits may go straight to the destination without a visible cutscene.
             hx, hy, hw, hh = _home_roi(rt)
-            home = any(label == "回家" and hx <= hit.center[0] < hx + hw and hy <= hit.center[1] < hy + hh
-                       for label, hit in labels)
+            home = any(
+                label in ("回家", "帰る", "帰還", "ホームに戻る", "自分の星に戻る")
+                and hx <= hit.center[0] < hx + hw and hy <= hit.center[1] < hy + hh
+                for label, hit in labels
+            )
             home_frames = home_frames + 1 if home else 0
             if home_frames >= 2:
                 rt.log("星空码拜访：已连续识别到回家入口。")

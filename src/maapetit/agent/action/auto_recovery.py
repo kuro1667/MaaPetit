@@ -28,8 +28,17 @@ from maapetit.agent.visit_status import (
 
 # Coordinates in normalized 1280x720 game frames. Only scan the phone's app grid.
 _PHONE_GRID_ROI = (118, 169, 367, 397)
-_PHONE_APP_ANCHORS = frozenset(("奇物商城", "星海唤舟", "活动中心", "络米足迹", "星湾", "问田", "星订单", "备忘录", "小街角"))
-_FRIEND_APP_LABEL = "友呼"
+_PHONE_APP_ANCHORS = frozenset((
+    "奇物商城", "星海唤舟", "活动中心", "络米足迹", "星湾", "问田", "星订单", "备忘录", "小街角",
+    "ルミーマート", "ルミーテレショップ", "イベントセンター", "ルミートレイル", "トレイルノート",
+    "スターオーダー", "万象フォリオ", "メモ", "星海旅行", "星の海の旅", "スターマーケット", "カメラ",
+))
+_FRIEND_APP_LABELS = frozenset(("友呼", "Yoohoo", "yoohoo"))
+_FRIEND_TAB_LABELS = frozenset(("星空好友", "スターフレンド", "フレンド"))
+_FRIEND_REQUEST_KEYWORDS = ("好友申请", "フレンド申請")
+_HOME_BUTTON_LABELS = frozenset(("回家", "帰る", "帰還", "ホームに戻る", "自分の星に戻る"))
+_HOME_CONFIRM_LABELS = frozenset(("确认", "確認", "はい", "OK"))
+_HOME_DIALOG_QUESTIONS = frozenset(("确认回家吗", "自分の星に戻りますか", "ホームに戻りますか", "帰還しますか"))
 _FRIEND_ICON_OFFSET_Y = 48
 _FRIENDS_TAB_ROI = (227, 10, 216, 69)
 _ENTRY_UI_ROI = (118, 10, 367, 556)
@@ -86,7 +95,7 @@ def _hit_in_roi(hit: OCRHit, roi: tuple[int, int, int, int]) -> bool:
 def _phone_grid_matches(labels: list[tuple[str, OCRHit]]) -> tuple[bool, OCRHit | None]:
     labels = [(label, hit) for label, hit in labels if _hit_in_roi(hit, _PHONE_GRID_ROI)]
     phone_open = len({label for label, _ in labels} & _PHONE_APP_ANCHORS) >= 2
-    matches = [hit for label, hit in labels if label == _FRIEND_APP_LABEL]
+    matches = [hit for label, hit in labels if label in _FRIEND_APP_LABELS or label.casefold() == "yoohoo"]
     return phone_open, matches[0] if phone_open and len(matches) == 1 else None
 
 
@@ -97,7 +106,7 @@ def open_recovery_friend_list(runtime: Runtime, *, expired: Callable[[], bool] =
     labels = _read_labels(runtime, _ENTRY_UI_ROI, frame=frame)
     if expired() or runtime.stopped:
         return False
-    if any(label == "星空好友" and _hit_in_roi(hit, _FRIENDS_TAB_ROI) for label, hit in labels):
+    if any(label in _FRIEND_TAB_LABELS and _hit_in_roi(hit, _FRIENDS_TAB_ROI) for label, hit in labels):
         runtime.log("自动复位：好友栏已打开，直接继续。")
         return True
     phone_open, hit = _phone_grid_matches(labels)
@@ -207,12 +216,16 @@ def _friend_page(runtime: Runtime, expired: Callable[[], bool]) -> list[tuple[st
         return []
     frame = runtime.capture()
     tabs = _read_labels(runtime, _FRIENDS_TAB_ROI, frame=frame)
-    if expired() or runtime.stopped or sum(label == "星空好友" for label, _ in tabs) != 1:
+    if expired() or runtime.stopped or sum(label in _FRIEND_TAB_LABELS for label, _ in tabs) != 1:
         return []
     labels = _read_labels(runtime, _FRIEND_LIST_ROI, frame=frame)
     if expired() or runtime.stopped:
         return []
-    return [(label, hit.center[1]) for label, hit in labels if label and "好友申请" not in label]
+    return [
+        (label, hit.center[1])
+        for label, hit in labels
+        if label and not any(kw in label for kw in _FRIEND_REQUEST_KEYWORDS)
+    ]
 
 
 def _page_shift(before: list[tuple[str, int]], after: list[tuple[str, int]]) -> int | None:
@@ -292,12 +305,14 @@ def _click_friend_card(
         return False
     frame = runtime.capture()
     tabs = [label for label, _ in _read_labels(runtime, _FRIENDS_TAB_ROI, frame=frame)]
-    if expired() or runtime.stopped or tabs.count("星空好友") != 1:
+    if expired() or runtime.stopped or sum(label in _FRIEND_TAB_LABELS for label in tabs) != 1:
         return False
     roi = (_FRIEND_CARD_TEXT_X, center_y - _FRIEND_CARD_HALF_HEIGHT,
            _FRIEND_CARD_TEXT_WIDTH, _FRIEND_CARD_HALF_HEIGHT * 2)
     texts = {label for label, _ in _read_labels(runtime, roi, frame=frame) if label}
-    if expired() or runtime.stopped or not texts or any("好友申请" in label for label in texts):
+    if expired() or runtime.stopped or not texts or any(
+        any(kw in label for kw in _FRIEND_REQUEST_KEYWORDS) for label in texts
+    ):
         return False
     if page is not None and not any(label in texts and abs(y - center_y) < _FRIEND_CARD_HALF_HEIGHT
                                     for label, y in page):
@@ -439,7 +454,7 @@ def request_recovery_planet_visit(runtime: Runtime, *, expired: Callable[[], boo
 
 
 def _find_home_button(runtime: Runtime) -> tuple[int, int] | None:
-    hits = [hit for label, hit in _read_labels(runtime, _RETURN_HOME_ROI) if label == "回家"]
+    hits = [hit for label, hit in _read_labels(runtime, _RETURN_HOME_ROI) if label in _HOME_BUTTON_LABELS]
     if len(hits) != 1:
         return None
     x, y = hits[0].center
@@ -454,13 +469,13 @@ def _find_home_confirmation(runtime: Runtime) -> tuple[int, int] | None:
     if not _has_home_confirmation(labels):
         return None
     x, y, w, h = _HOME_DIALOG_CONFIRM_ROI
-    matches = [hit.center for label, hit in labels if label == "确认"
+    matches = [hit.center for label, hit in labels if label in _HOME_CONFIRM_LABELS
                and x <= hit.center[0] < x + w and y <= hit.center[1] < y + h]
     return matches[0] if len(matches) == 1 else None
 
 
 def _has_home_confirmation(labels: list[tuple[str, OCRHit]]) -> bool:
-    return any(label.rstrip("?？") == "确认回家吗" for label, _ in labels)
+    return any(label.rstrip("?？") in _HOME_DIALOG_QUESTIONS for label, _ in labels)
 
 
 def _click_return_step(
@@ -515,7 +530,7 @@ def _wait_for_home_loaded(runtime: Runtime, *, expired: Callable[[], bool] = _no
             and not runtime.stopped
             and not _has_home_confirmation(_read_labels(runtime, _HOME_DIALOG_ROI, frame=frame))
             and not runtime.stopped
-            and not any(label == "回家" for label, _ in _read_labels(runtime, _RETURN_HOME_ROI, frame=frame))
+            and not any(label in _HOME_BUTTON_LABELS for label, _ in _read_labels(runtime, _RETURN_HOME_ROI, frame=frame))
         )
         if expired() or runtime.stopped:
             return False

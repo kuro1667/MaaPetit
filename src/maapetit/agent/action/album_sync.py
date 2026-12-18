@@ -382,7 +382,12 @@ class Scanner:
                 continue
             hits = self.rt.ocr(roi=(0, 0, 340, 90), frame=frame, anchor="hud")
             joined = "".join(hit.text for hit in hits)
-            if "万象收藏" in joined and "收藏值" not in joined:
+            if (
+                ("万象收藏" in joined or "万象フォリオ" in joined)
+                and "收藏值" not in joined
+                and "コレクション値" not in joined
+                and "収集値" not in joined
+            ):
                 return True, frame
             self.rt.sleep(0.25)
         return False, None

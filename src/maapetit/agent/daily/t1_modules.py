@@ -106,7 +106,10 @@ def run_star_express(runtime: Runtime, config: dict[str, Any]) -> ModuleResult:
 
         frame = runtime.capture()
         hits = runtime.ocr(frame=frame)
-        if any("今日接单次数已达上限" in h.text or "已全部送达" in h.text for h in hits):
+        if any(
+            any(kw in h.text for kw in ("今日接单次数已达上限", "已全部送达", "本日の受注上限", "受注上限", "すべて配達済み"))
+            for h in hits
+        ):
             return ModuleResult("星订单接单", "done", "今日星订单已达接单上限或全部送达")
 
         for npc in STAR_EXPRESS_NPCS:
@@ -170,7 +173,10 @@ def run_crop_market(runtime: Runtime, config: dict[str, Any]) -> ModuleResult:
     try:
         frame = runtime.capture()
         hits = runtime.ocr(frame=frame)
-        if any("已达到今日售卖上限" in h.text or "收购次数已达上限" in h.text for h in hits):
+        if any(
+            any(kw in h.text for kw in ("已达到今日售卖上限", "收购次数已达上限", "本日の売却上限", "売却上限"))
+            for h in hits
+        ):
             return ModuleResult("格连菜市查价/出货", "done", "今日格连菜市收购次数已达上限")
 
         for crop_name in CROP_MARKET_CROPS:
@@ -403,7 +409,10 @@ def run_npc_daily_social(runtime: Runtime, config: dict[str, Any]) -> ModuleResu
     frame = runtime.capture()
     hits = runtime.ocr(frame=frame)
     current_npc = next((name for name in NPC_GIFT_PREFERENCES if any(name in h.text for h in hits)), None)
-    chat_available = any(any(kw in h.text for kw in ("聊一聊", "闲聊", "交谈", "送礼", "赠礼")) for h in hits)
+    chat_available = any(
+        any(kw in h.text for kw in ("聊一聊", "闲聊", "交谈", "送礼", "赠礼", "話す", "おしゃべり", "プレゼント", "贈る"))
+        for h in hits
+    )
 
     if not chat_available and current_npc is None:
         return ModuleResult(

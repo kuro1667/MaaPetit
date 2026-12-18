@@ -25,7 +25,7 @@ class MacForegroundInput(ForegroundInput):
         self.user32 = None
         self._bg_left_held = False
         info = window.window_info(self._mac.window_id)
-        if not info or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地)\s*", str(info.get("kCGWindowName") or "")):
+        if not info or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地|プチプラネット|星のプチプラネット)\s*", str(info.get("kCGWindowName") or "")):
             raise NavigationError("当前连接的窗口不是星布谷地，请重新连接。")
         from maapetit.agent.task_control import active_session
         session = active_session()

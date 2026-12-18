@@ -42,13 +42,13 @@ VK_M = ord("M")
 MAP_TRACK_START_LABELS = ("寻找房屋", "寻找友邻", "寻找设施", "寻找", "追踪")
 MAP_TRACK_ACTIVE_LABELS = ("取消寻找", "取消追踪")
 MAP_TRACK_CONFIRM_ROI = (400, 360, 480, 200)
-MAP_TRACK_CONFIRM_LABELS = ("确认", "确定", "替换")
+MAP_TRACK_CONFIRM_LABELS = ("确认", "确定", "替换", "確認", "変更", "OK")
 MAP_NPC_TEMPLATES: dict[str, str] = {
     "艾莎莎尼": "nav/npc_aisashani.png",
 }
 
 _DIALOGUE_BUBBLE_ROI = (360, 535, 560, 145)
-_SLOT_NAME_SKIP_KEYWORDS = ("亲密度", "每日", "寻找", "取消", "等级")
+_SLOT_NAME_SKIP_KEYWORDS = ("亲密度", "每日", "寻找", "取消", "等级", "親密度", "デイリー", "探す", "キャンセル", "レベル", "Lv")
 
 
 def is_map_overlay_frame(bgr: Frame) -> bool:

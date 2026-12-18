@@ -129,12 +129,33 @@ def wood_names() -> frozenset[str]:
     return names
 
 
+# Official Japanese wood names (Miracle Parade API forage.30104..30115) -> canonical Simplified Chinese name.
+WOOD_JA_TO_CHS: dict[str, str] = {
+    "木片": "碎木",
+    "イチョウの木材": "银杏木",
+    "スギの木材": "杉木",
+    "原木": "原木",
+    "フレイムウッドの木材": "热木",
+    "バオバブの木材": "猴面包木",
+    "リュウケツジュの木材": "龙血树木",
+    "寒松の木材": "寒松木",
+}
+
+
 def wood_rows(texts: Iterable[str]) -> Counter[str]:
     counts: Counter[str] = Counter()
+    valid = wood_names()
     for text in texts:
-        match = re.fullmatch(r"([一-鿿]+)(?:[×xX*]([1-9][0-9]?))?", "".join(text.split()))
-        if match and match[1] in wood_names():
-            counts[match[1]] += int(match[2] or 1)
+        match = re.fullmatch(
+            r"([\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fffー・]+)(?:[×xX*]([1-9][0-9]?))?",
+            "".join(text.split()),
+        )
+        if not match:
+            continue
+        raw_name = match[1]
+        canonical = WOOD_JA_TO_CHS.get(raw_name, raw_name)
+        if canonical in valid:
+            counts[canonical] += int(match[2] or 1)
     return counts
 
 

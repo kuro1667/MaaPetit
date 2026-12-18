@@ -69,7 +69,10 @@ from maapetit.agent.registration import agent_action
 from ._island_calibration import ZOOM_CLICK_POST_DELAY, preserve_calibration_if_fallback, wait_zoom_settle
 
 PLANET_NAME_ROI: tuple[int, int, int, int] = (20, 14, 240, 68)
-_PLANET_NAME_STOPWORDS: tuple[str, ...] = ("区域负荷", "区域", "负荷", "地图", "返回", "友邻", "设施", "房屋")
+_PLANET_NAME_STOPWORDS: tuple[str, ...] = (
+    "区域负荷", "区域", "负荷", "地图", "返回", "友邻", "设施", "房屋",
+    "エリア負荷", "エリア", "負荷", "マップ", "戻る", "隣人", "施設", "家",
+)
 
 
 @dataclass(frozen=True)

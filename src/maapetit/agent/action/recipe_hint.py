@@ -17,6 +17,7 @@ from maapetit.agent.game_view import DisplayProfile, hud_x, panel_x, parse_game_
 from maapetit.agent.navigation.models import NavigationError
 from maapetit.agent.navigation.controller import is_win32_controller_info
 from maapetit.agent.recipe_survey import read_exploration_picker
+from maapetit.agent.ja_item_catalog import JA_RECIPE_TO_CHS
 from maapetit.agent.registration import agent_action
 
 
@@ -25,8 +26,17 @@ APPLIANCES = {"pot": "煮锅", "oven": "烤箱", "juicer": "榨汁机"}
 QUALITY = {"purple": "特优（紫色）", "gold": "顶级（金色）"}
 
 
+_JA_RECIPE_KEY_TO_CHS_KEY: dict[str, str] = {
+    re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", ja)).casefold(): re.sub(
+        r"[^\w]", "", unicodedata.normalize("NFKC", chs)
+    ).casefold()
+    for ja, chs in JA_RECIPE_TO_CHS.items()
+}
+
+
 def recipe_key(text: str) -> str:
-    return re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", text)).casefold()
+    norm = re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", text)).casefold()
+    return _JA_RECIPE_KEY_TO_CHS_KEY.get(norm, norm)
 
 
 def recipe_card(recipe: dict[str, Any]) -> str:
@@ -143,10 +153,11 @@ class RecipeHintAction(CustomAction):
                     view = frame
                     capability_x = hud_x(1038, scale["value"])
                     capability_w = max(1, round((1153 - 1038) * scale["value"]))
+                    cap_text = recipe_key(read_text(
+                        view[12:47, capability_x:capability_x + capability_w]
+                    ))
                     if (vision.detect_cook_button(view) or vision.detect_explore_button(view)
-                            or "烹饪能力" in recipe_key(read_text(
-                                view[12:47, capability_x:capability_x + capability_w]
-                            ))):
+                            or any(kw in cap_text for kw in ("烹饪能力", "料理レベル", "料理スキル", "クッキング"))):
                         waiting = False
                     elif game_is_foreground(hwnd) and not runtime.stopped:
                         overlay.display(hwnd, "等待进入烹饪界面\n请打开烹饪界面并选择待掌握菜谱")

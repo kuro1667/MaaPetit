@@ -109,22 +109,38 @@ NETWORK_DISCONNECT_TEXT_KEYWORDS = (
     "请重新登录",
     "重新登录(",
     "请检查网络",
+    "ネットワークエラー",
+    "通信エラー",
+    "接続が切れました",
+    "サーバーとの接続",
+    "接続タイムアウト",
+    "接続に失敗",
+    "再ログイン",
+    "ネットワークを確認",
 )
 NETWORK_EXPLICIT_RECONNECT_BUTTON_KEYWORDS = (
     "重新连接",
     "重连",
+    "再接続",
 )
 NETWORK_GENERIC_RECONNECT_BUTTON_KEYWORDS = (
     "重新登录",
     "重试",
+    "再ログイン",
+    "リトライ",
+    "再試行",
 )
-NETWORK_CONFIRM_FALLBACK_KEYWORDS = ("确定", "确认")
+NETWORK_CONFIRM_FALLBACK_KEYWORDS = ("确定", "确认", "確認", "OK")
 PAYMENT_KEYWORDS = (
     "购买",
     "充值",
     "支付",
     "续费",
     "付款",
+    "購入",
+    "チャージ",
+    "支払い",
+    "決済",
 )
 NETWORK_BUTTON_FORBID_KEYWORDS = (
     "退出游戏",
@@ -132,14 +148,23 @@ NETWORK_BUTTON_FORBID_KEYWORDS = (
     "离开",
     "关闭游戏",
     "取消",
+    "ゲームを終了",
+    "終了",
+    "キャンセル",
     *PAYMENT_KEYWORDS,
 )
-PURE_EXIT_MODAL_KEYWORDS = ("确定退出游戏", "确认退出游戏", "是否退出游戏", "是否确认退出")
+PURE_EXIT_MODAL_KEYWORDS = (
+    "确定退出游戏", "确认退出游戏", "是否退出游戏", "是否确认退出",
+    "ゲームを終了しますか", "終了しますか",
+)
 
-TITLE_START_KEYWORDS = ("开始游戏",)
-TITLE_ENTER_KEYWORDS = ("进入游戏", "点击进入")
-MAIN_HUD_KEYWORDS = ("活动中心", "星海唤舟", "星湾", "络米足迹", "背包", "街市导览")
-MANUAL_LOGIN_KEYWORDS = ("验证码", "密码登录", "扫码登录")
+TITLE_START_KEYWORDS = ("开始游戏", "ゲーム開始", "ゲームスタート", "スタート")
+TITLE_ENTER_KEYWORDS = ("进入游戏", "点击进入", "画面を押して開始", "タップして開始", "クリックして開始")
+MAIN_HUD_KEYWORDS = (
+    "活动中心", "星海唤舟", "星湾", "络米足迹", "背包", "街市导览",
+    "イベントセンター", "星海旅行", "星の海の旅", "ルミートレイル", "トレイルノート", "バッグ", "スターマーケット",
+)
+MANUAL_LOGIN_KEYWORDS = ("验证码", "密码登录", "扫码登录", "認証コード", "パスワードログイン", "QRログイン")
 UPDATE_OR_RESTART_KEYWORDS = (
     "重新启动",
     "重启游戏",
@@ -150,6 +175,10 @@ UPDATE_OR_RESTART_KEYWORDS = (
     "需要更新",
     "下载更新",
     "更新资源",
+    "再起動",
+    "新しいバージョン",
+    "アップデート",
+    "リソース更新",
 )
 CONTINUE_POPUP_KEYWORDS = (
     "点击任意处领取奖励",
@@ -158,6 +187,10 @@ CONTINUE_POPUP_KEYWORDS = (
     "点击空白处领取奖励",
     "点击屏幕领取奖励",
     "点击任意处领取",
+    "画面を押して続ける",
+    "画面をタップして続ける",
+    "タップして続ける",
+    "クリックして続ける",
     "点击空白处领取",
     "点击屏幕领取",
     "点击屏幕继续",
@@ -511,7 +544,7 @@ def classify_network_disconnect_hits(
             continue
         if any(bad in text for bad in NETWORK_BUTTON_FORBID_KEYWORDS):
             forbidden_centers.append(center)
-            if left_exit_cx is None and center[0] < 620 and any(bad in text for bad in ("退出游戏", "退出", "离开")):
+            if left_exit_cx is None and center[0] < 620 and any(bad in text for bad in ("退出游戏", "退出", "离开", "ゲームを終了", "終了")):
                 left_exit_cx = center[0]
 
     def _safe_from_forbidden(center: tuple[int, int]) -> bool:

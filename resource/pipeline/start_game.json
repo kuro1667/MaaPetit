@@ -8,7 +8,7 @@
   "MaaPetit_StartGame_Enter": {
     "recognition": "OCR",
     "roi": [150, 360, 980, 340],
-    "expected": "点击.*进入游戏|点击.*开始游戏|[Tt]ap.*[Ee]nter|[Cc]lick.*[Ee]nter",
+    "expected": "点击.*进入游戏|点击.*开始游戏|[Tt]ap.*[Ee]nter|[Cc]lick.*[Ee]nter|画面を押して.*|タップして.*|クリックして.*|ゲーム開始|ゲームスタート",
     "action": "Click",
     "post_delay": 1000
   },
@@ -21,19 +21,19 @@
   "MaaPetit_StartGame_Loading": {
     "recognition": "OCR",
     "roi": [300, 560, 680, 130],
-    "expected": "正在[进進]入|加载中|加載中",
+    "expected": "正在[进進]入|加载中|加載中|読み込み中|ロード中|Now Loading",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_UpdateTitle": {
     "recognition": "OCR",
     "roi": [480, 230, 320, 60],
-    "expected": "发现新版本|發現新版本",
+    "expected": "发现新版本|發現新版本|新しいバージョン|アップデート",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_UpdateBody": {
     "recognition": "OCR",
     "roi": [490, 305, 310, 110],
-    "expected": "资源文件.*更新|資源文件.*更新|是否更新资源|是否更新資源",
+    "expected": "资源文件.*更新|資源文件.*更新|是否更新资源|是否更新資源|リソース.*更新|データをダウンロード|アップデート.*確認",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_UpdateDialog": {
@@ -44,7 +44,7 @@
   "MaaPetit_StartGame_UpdateButton": {
     "recognition": "OCR",
     "roi": [645, 430, 195, 65],
-    "expected": "^确认$|^確認$",
+    "expected": "^确认$|^確認$|^OK$",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_UpdateConfirm": {
@@ -65,13 +65,13 @@
   "MaaPetit_StartGame_RestartText": {
     "recognition": "OCR",
     "roi": [485, 330, 320, 55],
-    "expected": "更新完成.*请重启|更新完成.*請重啟",
+    "expected": "更新完成.*请重启|更新完成.*請重啟|更新.*完了.*再起動|再起動してください",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_RestartButton": {
     "recognition": "OCR",
     "roi": [545, 430, 190, 65],
-    "expected": "^确认$|^確認$",
+    "expected": "^确认$|^確認$|^OK$",
     "action": "DoNothing"
   },
   "MaaPetit_StartGame_RestartConfirm": {
@@ -83,7 +83,7 @@
   "MaaPetit_StartGame_Login": {
     "recognition": "OCR",
     "roi": [320, 340, 640, 360],
-    "expected": "^登录$|^登錄$",
+    "expected": "^登录$|^登錄$|^ログイン$",
     "action": "Click",
     "post_delay": 1000
   }

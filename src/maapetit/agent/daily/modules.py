@@ -27,12 +27,12 @@ def run_vip_card(runtime: Runtime, config: dict[str, Any]) -> ModuleResult:
     if reward_status == "blocked":
         return ModuleResult("种星月卡", "not_found", "未确认月卡/季卡奖励弹窗关闭，已停止点击")
     vip_visible = any(
-        any(kw in hit.text for kw in ("种星月卡", "月卡", "露芽", "每日福利"))
+        any(kw in hit.text for kw in ("种星月卡", "月卡", "露芽", "每日福利", "マンスリー", "デイリー特典", "月間パス"))
         for hit in hits
     )
     if vip_visible:
         actions += runtime.ui.claim_visible_rewards(
-            keywords=("领取", "立即领取", "确定", "确认"),
+            keywords=("领取", "立即领取", "确定", "确认", "受取", "受け取る", "確認"),
             max_clicks=3,
         )
         runtime.ui.dismiss_popups(max_attempts=3)
@@ -109,7 +109,7 @@ def run_lemi_footprints(runtime: Runtime, config: dict[str, Any]) -> ModuleResul
 
         claimed += runtime.ui.claim_visible_rewards(max_clicks=6)
 
-        for tab_label in ("每日足迹", "限时", "奇季", "成就", "络米成就"):
+        for tab_label in ("每日足迹", "限时", "奇季", "成就", "络米成就", "デイリー", "期間限定", "実績"):
             if runtime.stopped:
                 break
             tab_hit = runtime.click_text((tab_label,), roi=(0, 0, 1280, 200), post_delay=0.7)
@@ -168,14 +168,14 @@ def run_daily_shop_freebies(runtime: Runtime, config: dict[str, Any]) -> ModuleR
     claimed = 0
     anchors_bought = 0
     try:
-        for tab in ("每日", "推荐", "礼包", "特惠", "兑换"):
+        for tab in ("每日", "推荐", "礼包", "特惠", "兑换", "デイリー", "おすすめ", "パック", "交換"):
             if runtime.stopped:
                 break
             runtime.click_text((tab,), roi=(0, 0, 1280, 220), post_delay=0.6)
             claimed += runtime.ui.claim_visible_rewards(
-                keywords=("免费领取", "免费", "0元", "礼帽魔术大转盘券"),
+                keywords=("免费领取", "免费", "0元", "礼帽魔术大转盘券", "無料受取", "無料"),
                 max_clicks=4,
-                forbid_keywords=("已领取", "已售罄", "已购买", "充值", "¥", "￥"),
+                forbid_keywords=("已领取", "已售罄", "已购买", "充值", "¥", "￥", "受取済", "売り切れ", "購入済", "チャージ"),
             )
 
         if buy_anchors > 0 and not runtime.stopped:

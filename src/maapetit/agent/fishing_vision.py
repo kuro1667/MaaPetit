@@ -187,19 +187,27 @@ DIALOGUE_CATCH_MIN_OCR_SCORE = 0.65
 
 
 _BRACKET_NAME_RE = re.compile(r"[「『【《]([^」』】》\s]{2,12})[」』】》]")
-_LEADING_PREFIX_RE = re.compile(r"^(?:恭喜)?(?:获得了?|钓到了?|钓上了?|捕获了?|[+＋]\s*\d+)\s*")
-_TRAILING_QTY_RE = re.compile(r"\s*(?:[xX×*＋+]\s*\d+|\d+\s*[条尾个只份])+$")
-_RADIANT_SUFFIX_RE = re.compile(r"(?:的?焕彩个体|[（(\[【·•\s]+焕彩[）)\]】]?|的?焕彩$).*$")
-_SENTENCE_END_RE = re.compile(r"[。！？!][\"'”’」』】》）)]*$")
-_CATCH_CLAUSE_CUE_RE = re.compile(r"(?:第一次钓到了|钓到了|钓上了|捕获了|竟然是少见的|是少见的|上钩了|……是)")
+_LEADING_PREFIX_RE = re.compile(
+    r"^(?:恭喜)?(?:获得了?|钓到了?|钓上了?|捕获了?|獲得(?:しました)?|手に入れた|釣れた|釣り上げた|捕まえた|[+＋]\s*\d+)\s*"
+)
+_TRAILING_QTY_RE = re.compile(r"\s*(?:[xX×*＋+]\s*\d+|\d+\s*[条尾个只份匹個体羽枚杯])+$")
+_RADIANT_SUFFIX_RE = re.compile(
+    r"(?:的?焕彩个体|[（(\[【·•\s]+焕彩[）)\]】]?|的?焕彩$|"
+    r"の?レインボー個体|[（(\[【·•\s]+レインボー[）)\]】]?|の?レインボー$).*$"
+)
+_SENTENCE_END_RE = re.compile(r"[。！？!～~][\"'”’」』】》）)]*$")
+_CATCH_CLAUSE_CUE_RE = re.compile(
+    r"(?:第一次钓到了|钓到了|钓上了|捕获了|竟然是少见的|是少见的|上钩了|……是|"
+    r"釣れた|釣り上げた|初めて|滅多に見かけない|レインボー個体|新たな輝きを見せてくれる)"
+)
 _DIALOGUE_TAIL_NAME_RE = re.compile(
     r"(?:第一次钓到了|钓到了|钓上了|捕获了|竟然是少见的|是少见的|……是)[^。！？!\n]{0,32}(?:的|是)([\u4e00-\u9fff]{2,10})[。！？!]"
 )
 _DIALOGUE_TAIL_NAME_RADIANT_RE = re.compile(
     r"(?:第一次钓到了|钓到了|钓上了|捕获了|竟然是少见的|是少见的|……是)[^。！？!\n]{0,32}(?:的|是)([\u4e00-\u9fff]{2,10})$"
 )
-_NON_NAME_CHARS_RE = re.compile(r"[^\u4e00-\u9fffA-Za-z0-9·•\-]")
-_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_NON_NAME_CHARS_RE = re.compile(r"[^\u3040-\u30ff\u4e00-\u9fffA-Za-z0-9ー·•\-]")
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 _RADIANT_KEYWORDS = (
     "焕彩个体",
     "焕发了新光彩",

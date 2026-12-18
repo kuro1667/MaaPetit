@@ -70,6 +70,20 @@ _UI_WORDS = frozenset(
         "缤纷园艺",
         "星球建设",
         "格连商店",
+        "バッグ",
+        "イベントセンター",
+        "キャンセル",
+        "確認",
+        "戻る",
+        "閉じる",
+        "売り切れ",
+        "所持済み",
+        "グレンマート",
+        "グレンショップ",
+        "雑貨",
+        "日用品",
+        "園芸",
+        "星づくり",
     }
 )
 _ASCII_BUTTONS = frozenset(
@@ -97,6 +111,12 @@ def is_anchor_button(text: str) -> bool:
         or "查看家具详情" in t
         or "查看商品详情" in t
         or "查看详情" in t
+        or "購入" in t
+        or "試着" in t
+        or "詳細を見る" in t
+        or "衣装詳細" in t
+        or "家具詳細" in t
+        or "商品詳細" in t
         or t.lower() == "buy"
         or t.lower() == "try on"
     )
@@ -131,8 +151,8 @@ def is_noise_text(text: str) -> bool:
 
 
 def has_cjk(text: str) -> bool:
-    """判断文本中是否包含常用中日韩统一表意文字。"""
-    return any("\u4e00" <= c <= "\u9fff" for c in text)
+    """判断文本中是否包含常用中日韩统一表意文字或日语假名。"""
+    return any(("\u4e00" <= c <= "\u9fff") or ("\u3040" <= c <= "\u30ff") for c in text)
 
 
 def extract_shop_item_name(boxes: Iterable[ShopOcrBox]) -> str | None:
@@ -143,7 +163,7 @@ def extract_shop_item_name(boxes: Iterable[ShopOcrBox]) -> str | None:
 
     # 优先找「购买」/buy 锚点；没有时退而求其次找任意试穿/查看详情锚点。
     # 多个锚点同时出现时取最靠上的一个，作为商品名的垂直参照。
-    anchors = [b for b in boxes if "购买" in b.text or b.text.lower() == "buy"]
+    anchors = [b for b in boxes if "购买" in b.text or "購入" in b.text or b.text.lower() == "buy"]
     anchor = min(anchors, key=lambda b: b.y) if anchors else None
     if anchor is None:
         fallback_anchors = [b for b in boxes if is_anchor_button(b.text)]

@@ -214,8 +214,8 @@ def _is_already_tracking_on_hud(runtime: Runtime, frame: Frame, target_name: str
     return runtime.find_text(tuple(keywords), roi=banner_roi, frame=frame) is not None
 
 
-_TRACK_CANCEL_KEYWORDS = ("取消寻找", "取消追踪", "取消")
-_TRACK_START_KEYWORDS = ("寻找友邻", "寻找设施", "寻找房屋", "寻找", "追踪")
+_TRACK_CANCEL_KEYWORDS = ("取消寻找", "取消追踪", "取消", "追跡を解除", "追跡解除", "探すのをやめる", "キャンセル")
+_TRACK_START_KEYWORDS = ("寻找友邻", "寻找设施", "寻找房屋", "寻找", "追踪", "隣人を探す", "施設を探す", "家を探す", "探す", "追跡")
 
 
 def _close_map_safe(runtime: Runtime, *, max_attempts: int = 3) -> bool:

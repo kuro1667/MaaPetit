@@ -47,6 +47,12 @@ REDEEM_NON_TERMINAL_HINTS = (
     "暂未",
     "未成功",
     "不成功",
+    "ネットワーク",
+    "サーバー",
+    "タイムアウト",
+    "しばらくしてから",
+    "メンテナンス",
+    "未開放",
 )
 REDEEM_ALREADY_OR_SUCCESS_KEYWORDS = (
     "兑换成功",
@@ -55,6 +61,11 @@ REDEEM_ALREADY_OR_SUCCESS_KEYWORDS = (
     "已兑换",
     "已领取",
     "重复兑换",
+    "交換成功",
+    "交換しました",
+    "使用済み",
+    "受取済み",
+    "すでに使用",
 )
 REDEEM_INVALID_OR_EXHAUSTED_KEYWORDS = (
     "已被领完",
@@ -69,13 +80,19 @@ REDEEM_INVALID_OR_EXHAUSTED_KEYWORDS = (
     "输入错误",
     "有误",
     "不匹配",
+    "期限切れ",
+    "無効",
+    "存在しません",
+    "上限に達し",
+    "コードが正しくありません",
+    "入力エラー",
 )
 REDEEM_DEFINITE_TERMINAL_KEYWORDS = (
     *REDEEM_ALREADY_OR_SUCCESS_KEYWORDS,
     *REDEEM_INVALID_OR_EXHAUSTED_KEYWORDS,
 )
-REDEEM_FALLBACK_SUCCESS_KEYWORDS = ("成功", "重复")
-REDEEM_FALLBACK_INVALID_KEYWORDS = ("无效",)
+REDEEM_FALLBACK_SUCCESS_KEYWORDS = ("成功", "重复", "重複", "使用済")
+REDEEM_FALLBACK_INVALID_KEYWORDS = ("无效", "無効")
 REDEEM_FALLBACK_TERMINAL_KEYWORDS = (
     *REDEEM_FALLBACK_SUCCESS_KEYWORDS,
     *REDEEM_FALLBACK_INVALID_KEYWORDS,
@@ -117,7 +134,7 @@ def classify_redeem_message(msg_text: str) -> RedeemOutcome:
     if not text:
         return "transient"
     # Explicit transient / maintenance / pre-open notices must never blacklist a code.
-    if any(kw in text for kw in ("未开启", "尚未开启", "暂未开启")):
+    if any(kw in text for kw in ("未开启", "尚未开启", "暂未开启", "未開放", "まだ開始されていません")):
         return "transient"
     if any(kw in text for kw in REDEEM_ALREADY_OR_SUCCESS_KEYWORDS):
         return "redeemed"

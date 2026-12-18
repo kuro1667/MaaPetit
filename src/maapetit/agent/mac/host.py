@@ -23,7 +23,7 @@ from maapetit.paths import app_root
 from . import window
 
 ROOT = app_root()
-GAME_TITLE = re.compile(r"\s*(Petit\s*Planet|星布谷地)\s*")
+GAME_TITLE = re.compile(r"\s*(Petit\s*Planet|星布谷地|プチプラネット|星のプチプラネット)\s*")
 DEFAULT_PROVIDER = "macgacha"
 
 # Provider keys map lowercase names to host classes.

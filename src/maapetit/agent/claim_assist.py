@@ -40,7 +40,7 @@ from maapetit.agent.img_types import Frame
 
 # Calibrated 1280x720 ROIs for 足迹手册 (Loomi Footprints).
 FOOTPRINTS_HEADER_ROI = (30, 15, 260, 75)
-FOOTPRINTS_HEADER_KEYWORDS = ("足迹手册", "络米足迹", "常驻")
+FOOTPRINTS_HEADER_KEYWORDS = ("足迹手册", "络米足迹", "常驻", "ルミートレイル", "トレイルノート", "常設")
 FOOTPRINTS_TOP_TABS_ROI = (25, 10, 425, 68)
 FOOTPRINTS_DAILY_TAB_BADGE_ROI = (260, 0, 220, 68)
 FOOTPRINTS_DAILY_HINT_ROI = (20, 175, 920, 115)
@@ -49,9 +49,15 @@ FOOTPRINTS_DAILY_REWARD_ROI = (860, 400, 400, 240)
 FOOTPRINTS_HUD_ENTRY_ROI = (900, 0, 380, 100)
 FOOTPRINTS_HUD_BADGE_ROI = (880, 0, 400, 44)
 FOOTPRINTS_HUD_BADGE_THRESHOLD = 0.68
-FOOTPRINTS_HUD_ENTRY_KEYWORDS = ("络米足迹", "足迹", "足跡", "Footprints", "Loomi")
-FOOTPRINTS_HUD_FORBID_KEYWORDS = ("街市导览", "导览", "活动中心", "活动", "星海唤舟", "星湾", "星球建设", "背包")
-FOOTPRINTS_HUD_MAIN_KEYWORDS = ("星湾", "络米足迹", "背包", "街市导览", "Footprints", "Backpack")
+FOOTPRINTS_HUD_ENTRY_KEYWORDS = ("络米足迹", "足迹", "足跡", "Footprints", "Loomi", "ルミートレイル", "トレイルノート")
+FOOTPRINTS_HUD_FORBID_KEYWORDS = (
+    "街市导览", "导览", "活动中心", "活动", "星海唤舟", "星湾", "星球建设", "背包",
+    "イベントセンター", "イベント", "星海旅行", "星の海の旅", "バッグ", "スターマーケット",
+)
+FOOTPRINTS_HUD_MAIN_KEYWORDS = (
+    "星湾", "络米足迹", "背包", "街市导览", "Footprints", "Backpack",
+    "ルミートレイル", "トレイルノート", "バッグ", "イベントセンター",
+)
 FOOTPRINTS_HUD_CLOSE_X_ROI = (1150, 0, 130, 100)
 FOOTPRINTS_HUD_CLOSE_X_FALLBACK = (1222, 40)
 FOOTPRINTS_SIDEBAR_ROI = (40, 68, 105, 632)
@@ -99,21 +105,27 @@ ENCYCLOPEDIA_SCROLL_POST_DELAY = 0.25
 ENCYCLOPEDIA_MAX_SCROLL_STEPS = 16
 ENCYCLOPEDIA_RETURN_PT = (1222, 40)
 ENCYCLOPEDIA_CATEGORY_HEADER_ROI = (70, 15, 220, 75)
-ENCYCLOPEDIA_CATEGORY_KEYWORDS = ("生物", "植物", "杂物", "家具", "服饰", "菜肴")
+ENCYCLOPEDIA_CATEGORY_KEYWORDS = (
+    "生物", "植物", "杂物", "家具", "服饰", "菜肴",
+    "生き物", "雑貨", "衣装", "料理",
+)
 # New-record tally splash ("有XX条新的万象记录" / "其中包含XX条稀有记录") & settlement confirm pill ("确认").
 ENCYCLOPEDIA_SETTLE_CONFIRM_ROI = (860, 610, 360, 100)
 ENCYCLOPEDIA_SETTLE_TEXT_ROI = (260, 180, 760, 260)
-ENCYCLOPEDIA_SETTLE_KEYWORDS = ("新的万象记录", "万象记录", "稀有记录")
+ENCYCLOPEDIA_SETTLE_KEYWORDS = ("新的万象记录", "万象记录", "稀有记录", "新しい万象記録", "万象記録", "レア記録")
 # Per-record breakdown screen ("总计收藏值" / "下一个" / top-right "Esc 跳过").
 ENCYCLOPEDIA_SETTLE_SKIP_ROI = (1080, 0, 200, 90)
-ENCYCLOPEDIA_SETTLE_SKIP_KEYWORDS = ("跳过", "Skip")
+ENCYCLOPEDIA_SETTLE_SKIP_KEYWORDS = ("跳过", "Skip", "スキップ")
 ENCYCLOPEDIA_SETTLE_SKIP_PT = (1195, 34)
 ENCYCLOPEDIA_SETTLE_CARD_ROI = (500, 350, 380, 260)
-ENCYCLOPEDIA_SETTLE_CARD_KEYWORDS = ("总计收藏值", "下一个")
+ENCYCLOPEDIA_SETTLE_CARD_KEYWORDS = ("总计收藏值", "下一个", "合計コレクション値", "合計収集値", "次へ")
 
 # Shared reward overlay detection.
-REWARD_POPUP_PROMPT_KEYWORDS = ("点击屏幕继续", "点击空白处继续", "点击任意位置继续", "点击继续")
-REWARD_POPUP_TITLE_KEYWORDS = ("获得物品", "恭喜获得")
+REWARD_POPUP_PROMPT_KEYWORDS = (
+    "点击屏幕继续", "点击空白处继续", "点击任意位置继续", "点击继续",
+    "画面を押して続ける", "画面をタップして続ける", "タップして続ける", "クリックして続ける",
+)
+REWARD_POPUP_TITLE_KEYWORDS = ("获得物品", "恭喜获得", "アイテムゲット", "アイテム獲得", "報酬獲得")
 REWARD_POPUP_PROMPT_ROI = (420, 560, 440, 150)
 REWARD_POPUP_TITLE_ROI = (480, 110, 320, 95)
 
@@ -1338,16 +1350,23 @@ def _encyclopedia_header_text(runtime: ClaimOCRRuntime, frame: Frame | None) -> 
     return hit.text
 
 
+_ENCYCLOPEDIA_VALUE_KEYWORDS = ("收藏值", "コレクション値", "収集値")
+
+
+def _has_value_keyword(text: str) -> bool:
+    return any(kw in text for kw in _ENCYCLOPEDIA_VALUE_KEYWORDS)
+
+
 def is_encyclopedia_main_header(runtime: ClaimOCRRuntime, frame: Frame | None) -> bool:
     """Return True only on the 万象收藏 main desk header (never on the 万象收藏值 sub-page)."""
     text = _encyclopedia_header_text(runtime, frame)
-    return text is not None and "收藏值" not in text
+    return text is not None and not _has_value_keyword(text)
 
 
 def is_encyclopedia_value_header(runtime: ClaimOCRRuntime, frame: Frame | None) -> bool:
     """Return True on the 万象收藏值 milestone sub-page header."""
     text = _encyclopedia_header_text(runtime, frame)
-    return text is not None and "收藏值" in text
+    return text is not None and _has_value_keyword(text)
 
 
 def _frame_animating(prev: Frame | None, curr: Frame) -> bool:
@@ -1405,7 +1424,7 @@ def _skip_encyclopedia_settle_record(
         if skip_hit is not None:
             driver.click_box(skip_hit.box, 0.85)
             return "点击「跳过」"
-        if attempt >= 3 and card_hit is not None and "下一个" in card_hit.text:
+        if attempt >= 3 and card_hit is not None and ("下一个" in card_hit.text or "次へ" in card_hit.text):
             driver.click_box(card_hit.box, 0.85)
             return "点击「下一个」"
         sx, sy = ENCYCLOPEDIA_SETTLE_SKIP_PT
@@ -1418,7 +1437,7 @@ def _skip_encyclopedia_settle_record(
         return "点击「跳过」"
     if driver.can_press_key and driver.press_key(27, 0.85):
         return "按 Esc "
-    if card_hit is not None and "下一个" in card_hit.text and attempt >= 2:
+    if card_hit is not None and ("下一个" in card_hit.text or "次へ" in card_hit.text) and attempt >= 2:
         driver.click_box(card_hit.box, 0.85)
         return "点击「下一个」"
     sx, sy = ENCYCLOPEDIA_SETTLE_SKIP_PT
@@ -1582,13 +1601,13 @@ def _claim_encyclopedia_collection_value_page(
         if frame is None:
             break
         header_text = _encyclopedia_header_text(driver.runtime, frame)
-        if header_text is not None and "收藏值" not in header_text:
+        if header_text is not None and not _has_value_keyword(header_text):
             break
         if has_reward_popup(driver.runtime, frame):
             _dismiss_encyclopedia_reward(driver)
             prev_frame = None
             continue
-        in_value_hdr = header_text is not None and "收藏值" in header_text
+        in_value_hdr = header_text is not None and _has_value_keyword(header_text)
         if not in_value_hdr:
             confirm_hit = _find_encyclopedia_settle_confirm(driver.runtime, frame)
             if confirm_hit is not None:

@@ -720,9 +720,12 @@ def _find_text_input_cancel_box(runtime, frame) -> tuple[int, int, int, int] | N
         text = _compact_text(getattr(hit, "text", ""))
         if not text:
             continue
-        if "取消" in text and "取消寻找" not in text and "取消追踪" not in text:
+        if (
+            ("取消" in text and "取消寻找" not in text and "取消追踪" not in text)
+            or ("キャンセル" in text and "追跡" not in text)
+        ):
             cancel_box = _normalize_box(hit.box)
-        if "确认" in text or "确定" in text:
+        if "确认" in text or "确定" in text or "確認" in text or text.upper() == "OK":
             has_confirm = True
     if cancel_box is None:
         return None
@@ -732,7 +735,7 @@ def _find_text_input_cancel_box(runtime, frame) -> tuple[int, int, int, int] | N
         )
         hdr_hits = runtime.ocr(roi=header_roi, frame=frame)
         has_header = any(
-            ("输入" in _compact_text(getattr(h, "text", "")) or "请入" in _compact_text(getattr(h, "text", "")))
+            any(kw in _compact_text(getattr(h, "text", "")) for kw in ("输入", "请入", "入力"))
             for h in hdr_hits
         )
         if not has_header:

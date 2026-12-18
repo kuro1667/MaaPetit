@@ -78,7 +78,13 @@ def _find_miracle_confirm_hit(hits: Iterable[OCRHitLike]) -> OCRHitLike | None:
         raw = h.text.strip()
         if not raw or len(raw) > 12:
             continue
-        if any(bad in raw for bad in ("吗", "嗎", "?", "？", "美味", "奇迹", "奇蹟", "烹饪", "烹飪", "食用吗")):
+        if any(
+            bad in raw
+            for bad in (
+                "吗", "嗎", "?", "？", "美味", "奇迹", "奇蹟", "烹饪", "烹飪", "食用吗",
+                "食べますか", "美味しい", "奇跡", "料理",
+            )
+        ):
             continue
         if _matches_any_keyword(raw, MIRACLE_CONFIRM_BUTTON_LABELS):
             return h
