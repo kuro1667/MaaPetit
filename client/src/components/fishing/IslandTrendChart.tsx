@@ -139,15 +139,15 @@ export const IslandTrendChart = memo(function IslandTrendChart({
           )}
         >
           <TrendingUp className="h-3 w-3 text-sky-400" />
-          <span>时段实时走势</span>
+          <span>時間帯別リアルタイム推移</span>
         </div>
         <div className="flex items-center gap-1">
           {(
             [
-              { key: 'actual', label: '实际效率', color: '#34d399' },
-              { key: 'est', label: '预估效率', color: '#38bdf8' },
-              { key: 'catches', label: '钓鱼数', color: '#fbbf24' },
-              { key: 'fails', label: '失败数', color: '#fb7185' },
+              { key: 'actual', label: '実績効率', color: '#34d399' },
+              { key: 'est', label: '推定効率', color: '#38bdf8' },
+              { key: 'catches', label: '釣果数', color: '#fbbf24' },
+              { key: 'fails', label: '失敗数', color: '#fb7185' },
             ] as const
           ).map((item) => (
             <button
@@ -184,7 +184,7 @@ export const IslandTrendChart = memo(function IslandTrendChart({
           )}
         >
           <Fish className="h-4 w-4 opacity-50" />
-          <span>开始挂机钓鱼后，自动绘制逐小时效率与渔获走势曲线</span>
+          <span>自動釣りを開始すると、時間ごとの効率と釣果グラフを自動描画します</span>
         </div>
       ) : (
         <div
@@ -195,7 +195,7 @@ export const IslandTrendChart = memo(function IslandTrendChart({
             viewBox={`0 0 ${W} ${H}`}
             className="h-full w-full overflow-visible"
             role="img"
-            aria-label="钓鱼实时折线图"
+            aria-label="釣りリアルタイム折れ線グラフ"
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -206,10 +206,10 @@ export const IslandTrendChart = memo(function IslandTrendChart({
 
             {/* 双轴单位微标 */}
             <text x={padL - 5} y={9} textAnchor="end" fill={labelFill} fontSize="8">
-              条/时
+              匹/時
             </text>
             <text x={W - padR + 5} y={9} textAnchor="start" fill={labelFill} fontSize="8">
-              条/次
+              匹/回
             </text>
 
             {[0, 0.5, 1].map((ratio) => {
@@ -357,7 +357,7 @@ export const IslandTrendChart = memo(function IslandTrendChart({
                     fontSize="8.5"
                     className="tabular-nums"
                   >
-                    {pt.hourKey}时
+                    {pt.hourKey}時
                   </text>
                   <rect
                     x={clippedLeft}
@@ -385,12 +385,12 @@ export const IslandTrendChart = memo(function IslandTrendChart({
             >
               <div className="font-bold text-slate-200">{hovered.rangeLabel}</div>
               <div>
-                <span className="text-emerald-300">● 实际</span> {formatOneDecimal(hovered.cph)}/时 ·{' '}
-                <span className="text-sky-300">预估</span> {formatOneDecimal(hovered.estimatedCph)}/时
+                <span className="text-emerald-300">● 実績</span> {formatOneDecimal(hovered.cph)}/時 ·{' '}
+                <span className="text-sky-300">推定</span> {formatOneDecimal(hovered.estimatedCph)}/時
               </div>
               <div>
-                <span className="text-amber-300">● 钓鱼</span> {hovered.catches}条 ·{' '}
-                <span className="text-rose-300">失败</span> {hovered.failures}次
+                <span className="text-amber-300">● 釣果</span> {hovered.catches}匹 ·{' '}
+                <span className="text-rose-300">失敗</span> {hovered.failures}回
               </div>
             </div>
           )}

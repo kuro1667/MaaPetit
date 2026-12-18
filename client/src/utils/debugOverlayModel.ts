@@ -117,35 +117,35 @@ export interface ReelLineBadgeView {
 }
 
 const FISHING_MODE_LABELS: Record<string, string> = {
-  coastal: '海岸巡逻',
-  bazaar_bridge: '街市桥钓',
-  inland_lake: '鱼塘钓鱼',
-  assist: '常驻钓鱼',
+  coastal: '海岸巡回',
+  bazaar_bridge: '橋巡回釣り',
+  inland_lake: '池釣り',
+  assist: '常駐釣り',
 };
 
 const FISH_SHADOW_STATE_LABELS: Record<string, string> = {
-  searching: '寻找鱼影中',
-  cooldown: '鱼影冷却',
-  spotted: '发现鱼影',
-  verifying: '多视角复核',
-  aiming: '闭环瞄准中',
-  locked: '鱼影已捕获',
-  lost: '鱼影丢失',
-  retreating: '丢失回退中',
+  searching: '魚影探索中',
+  cooldown: 'クールダウン',
+  spotted: '魚影発見',
+  verifying: '多角度確認中',
+  aiming: 'エイム調整中',
+  locked: '魚影ロック済み',
+  lost: '魚影ロスト',
+  retreating: 'ロスト後退中',
 };
 
 const OUTCOME_LABELS: Record<string, string> = {
-  completed: '已完成',
-  finished: '已结束',
-  stopped: '已停止',
-  failed: '失败',
-  exception: '异常终止',
-  caught: '已上鱼',
-  new_catch: '新图鉴/气泡',
-  timeout: '超时',
-  focus_lost: '失焦/不可捕获',
-  network_recovered: '网络重连恢复',
-  network_failed: '网络断线失败',
+  completed: '完了',
+  finished: '終了',
+  stopped: '停止済み',
+  failed: '失敗',
+  exception: '異常終了',
+  caught: '釣上成功',
+  new_catch: '新図鑑／吹き出し',
+  timeout: 'タイムアウト',
+  focus_lost: 'フォーカス喪失',
+  network_recovered: '再接続復帰',
+  network_failed: '回線切断失敗',
 };
 
 /** 始终提取 HH:MM:SS.mmm（与时区无关，优先保留源字符串本地时刻片段） */
@@ -162,12 +162,12 @@ export function formatDebugTimeLabel(iso?: string): string {
 }
 
 export function formatFishingModeLabel(mode?: string | null): string {
-  if (!mode) return '通用任务';
+  if (!mode) return '汎用タスク';
   return FISHING_MODE_LABELS[mode] ?? mode;
 }
 
 export function formatFishShadowState(state?: string | null): string {
-  if (!state) return '空闲';
+  if (!state) return '待機中';
   return FISH_SHADOW_STATE_LABELS[state] ?? state;
 }
 
@@ -189,7 +189,7 @@ export function buildTimeoutProgress(timer?: DebugTimerPayload | null): TimeoutP
   const tone: TimeoutProgressView['tone'] =
     pct >= 85 ? 'danger' : pct >= 65 ? 'warn' : 'normal';
   return {
-    label: timer.label?.trim() || '阶段超时',
+    label: timer.label?.trim() || 'フェーズ時間切れ',
     elapsedText: `${elapsed.toFixed(1)}s`,
     timeoutText: timeout ? `${timeout.toFixed(0)}s` : '--',
     pct,
@@ -202,19 +202,19 @@ export function classifyReelLineBadge(reel?: DebugReelPayload | null): ReelLineB
   switch (st) {
     case 'red_danger':
       return {
-        label: reel?.lmb_down ? '红线预警 · 脉冲拉线' : '红线预警 · 松手泄压',
+        label: reel?.lmb_down ? '赤線警告 · パルス巻き上げ' : '赤線警告 · テンション解放',
         tone: 'danger',
         pulse: true,
       };
     case 'red_clearing':
       return {
-        label: '红线消退确认中',
+        label: '赤線解除確認中',
         tone: 'warn',
         pulse: false,
       };
     case 'hdr_heartbeat':
       return {
-        label: 'HDR 防断线心跳松手',
+        label: 'HDR 糸切れ防止リリース',
         tone: 'warn',
         pulse: false,
       };

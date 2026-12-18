@@ -158,9 +158,11 @@ export function ScheduleQuickPopover({
         className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-accent-hover transition-colors"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>新增策略</span>
+        <span>{t('schedule.addPolicy', 'ポリシーを追加')}</span>
       </button>
-      <span className="text-xs text-text-muted">点击策略弹出编辑窗口</span>
+      <span className="text-xs text-text-muted">
+        {t('schedule.clickPolicyToEdit', 'ポリシーをクリックして編集')}
+      </span>
     </div>
   );
 
@@ -313,8 +315,11 @@ function SinglePolicyEditorModal({
         onClose={onClose}
         width={540}
         closeLabel={t('common.close')}
-        title={existing ? '编辑定时策略' : '新增定时策略'}
-        description={`作用于当前实例「${instance?.name || ''}」· 错过或失败记录自动写入运行日志`}
+        title={existing ? t('schedule.editPolicy', 'スケジュール編集') : t('schedule.addPolicy', 'スケジュール追加')}
+        description={t('schedule.policyDesc', {
+          name: instance?.name || '',
+          defaultValue: `対象インスタンス「${instance?.name || ''}」・実行漏れや失敗は自動でログに記録されます`,
+        })}
         footer={
           <>
             {existing && (
@@ -326,7 +331,7 @@ function SinglePolicyEditorModal({
                 }}
                 className="mp-btn mp-btn-sm mp-btn-ghost !text-error mr-auto"
               >
-                删除策略
+                {t('schedule.deletePolicy', 'ポリシーを削除')}
               </button>
             )}
             <button type="button" onClick={onClose} className="mp-btn mp-btn-sm">
@@ -337,7 +342,7 @@ function SinglePolicyEditorModal({
               onClick={handleSave}
               className="mp-btn mp-btn-sm mp-btn-primary"
             >
-              保存策略
+              {t('schedule.savePolicy', 'ポリシーを保存')}
             </button>
           </>
         }
@@ -345,7 +350,7 @@ function SinglePolicyEditorModal({
         <div>
           {/* 启用策略 */}
           <div className="mp-s-row">
-            <div className="mp-s-label">启用策略</div>
+            <div className="mp-s-label">{t('schedule.enablePolicy', 'ポリシーを有効化')}</div>
             <div className="mp-s-ctrl">
               <SwitchButton value={enabled} onChange={setEnabled} />
             </div>
@@ -409,7 +414,9 @@ function SinglePolicyEditorModal({
           <div className="mp-s-row">
             <div className="min-w-0">
               <div className="mp-s-label">{t('schedule.startTime')}</div>
-              <p className="mp-s-desc">支持多时间点 ({tzLabel})</p>
+              <p className="mp-s-desc">
+                {t('schedule.multiTimeSupport', { tz: tzLabel, defaultValue: `複数時刻に対応 (${tzLabel})` })}
+              </p>
             </div>
             <div className="mp-s-ctrl flex-wrap gap-1.5 justify-end">
               {times.map((tm) => (

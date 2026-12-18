@@ -857,7 +857,7 @@ export function DesktopMainWorkspace() {
       {
         id: 'rename',
         label: t('contextMenu.renameInstance', '重命名'),
-        shortcut: '双击',
+        shortcut: t('common.doubleClick', 'ダブルクリック'),
         onClick: () => {
           setEditingId(inst.id);
           setEditName(inst.name);
@@ -1320,14 +1320,14 @@ export function DesktopMainWorkspace() {
                     onClick={() => setNarrowPane('queue')}
                     className={clsx('mp-seg-item !h-7 !px-2 text-xs', narrowPane === 'queue' && 'active')}
                   >
-                    队列
+                    {t('redesign.mobile.queueTab', '队列')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setNarrowPane('detail')}
                     className={clsx('mp-seg-item !h-7 !px-2 text-xs', narrowPane === 'detail' && 'active')}
                   >
-                    配置
+                    {t('redesign.mobile.configTab', '配置')}
                   </button>
                 </div>
               )}
@@ -1387,9 +1387,11 @@ export function DesktopMainWorkspace() {
             <span className="w-12 h-12 rounded-[8px] bg-bg-panel inline-flex items-center justify-center">
               <img src={GAME_ICONS.footprint} alt="" aria-hidden="true" className="w-7 h-7 object-contain" />
             </span>
-            <h2 className="text-[18px] font-semibold leading-6 text-text-primary">还没有自动流</h2>
+            <h2 className="text-[18px] font-semibold leading-6 text-text-primary">
+              {t('preset.emptyTitle', 'まだワークフローがありません')}
+            </h2>
             <p className="text-sm text-text-muted leading-5">
-              新建一个空白自动流自由编排任务，或从下方内置预设一键开始
+              {t('preset.emptyDesc', '空のワークフローを作成して自由にタスクを組むか、下のプリセットから開始できます')}
             </p>
             <div className="pt-1">
               <button type="button" onClick={handleCreateBlankFlow} className="mp-btn mp-btn-sm mp-btn-primary">
@@ -1403,7 +1405,9 @@ export function DesktopMainWorkspace() {
             <div className="w-full max-w-[640px] flex flex-col gap-3">
               <div className="flex items-center justify-between px-1 text-xs font-semibold text-text-muted">
                 <span>{t('preset.fromPreset', '从内置预设新建')}</span>
-                <span className="font-normal">新建后可随时增删任务与修改参数</span>
+                <span className="font-normal">
+                  {t('preset.editableHint', '作成後もタスクの追加・削除や設定変更が可能です')}
+                </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {presets.map((preset) => {
@@ -1429,7 +1433,7 @@ export function DesktopMainWorkspace() {
                         </div>
                       </div>
                       <span className="text-xs text-text-muted tabular-nums shrink-0">
-                        {preset.task.length} 项
+                        {t('preset.taskCount', { count: preset.task.length, defaultValue: `${preset.task.length} 件` })}
                       </span>
                     </button>
                   );
@@ -1545,7 +1549,7 @@ export function DesktopMainWorkspace() {
             role="separator"
             aria-orientation="vertical"
             aria-label={t('taskList.title', '调整队列宽度')}
-            title="拖拽调整队列宽度，双击复位"
+            title={t('taskList.resizeHint', 'ドラッグで幅を調整、ダブルクリックでリセット')}
             onPointerDown={handleQueueResizePointerDown}
             onDoubleClick={handleResetQueueWidth}
             className="mp-resize-v"
@@ -1643,7 +1647,7 @@ export function DesktopMainWorkspace() {
                         <span className="truncate">{label}</span>
                       </span>
                       <span className="text-xs text-text-muted tabular-nums shrink-0">
-                        {preset.task.length} 项
+                        {t('preset.taskCount', { count: preset.task.length, defaultValue: `${preset.task.length} 件` })}
                       </span>
                     </button>
                   );
@@ -1651,7 +1655,9 @@ export function DesktopMainWorkspace() {
               </>
             )}
             <div className="my-1 h-px bg-border" />
-            <div className="px-2 py-1 text-[12px] font-semibold text-text-muted">导入配置新建</div>
+            <div className="px-2 py-1 text-[12px] font-semibold text-text-muted">
+              {t('preset.importToCreate', '設定をインポートして作成')}
+            </div>
             <button
               type="button"
               role="menuitem"
@@ -2000,7 +2006,10 @@ export function DesktopMainWorkspace() {
                   name: closeConfirm.name,
                   defaultValue: `确定要关闭「${closeConfirm.name}」吗？关闭后可在「最近关闭」中恢复。`,
                 })
-              : `确定要关闭选中的 ${closeConfirm.ids.length} 个自动流吗？关闭后可在「最近关闭」中恢复。`
+              : t('confirm.closeTabsMessage', {
+                  count: closeConfirm.ids.length,
+                  defaultValue: `選択した ${closeConfirm.ids.length} 件のワークフローを閉じますか？「最近閉じたタブ」から復元できます。`,
+                })
           }
           confirmText={t('common.confirm')}
           cancelText={t('common.cancel')}

@@ -87,7 +87,7 @@ function IslandSpeciesRow({
                 ? 'text-slate-800'
                 : 'text-slate-100',
           )}
-          title={item.isRadiant ? `焕彩 · ${item.name}` : item.name}
+          title={item.isRadiant ? `レインボー · ${item.name}` : item.name}
         >
           {item.name}
         </span>
@@ -182,9 +182,9 @@ export const IslandSpeciesDrawer = memo(function IslandSpeciesDrawer({
               isLight ? 'text-slate-700' : 'text-slate-200/90',
             )}
           >
-            今日渔获鱼种{' '}
+            本日の魚種{' '}
             <span className="opacity-70">
-              ({vm.speciesCount}种 · {separatedCounts.total}条)
+              ({vm.speciesCount}種 · {separatedCounts.total}匹)
             </span>
           </div>
 
@@ -193,12 +193,12 @@ export const IslandSpeciesDrawer = memo(function IslandSpeciesDrawer({
               [
                 {
                   key: 'all',
-                  label: '全部',
+                  label: 'すべて',
                   activeCls: 'bg-sky-500/20 text-sky-400 border-sky-400/45',
                 },
                 {
                   key: 'radiant',
-                  label: `焕彩${separatedCounts.radiant}`,
+                  label: `レインボー${separatedCounts.radiant}`,
                   activeCls: 'bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-400/50',
                 },
                 {
@@ -285,8 +285,8 @@ export const IslandSpeciesDrawer = memo(function IslandSpeciesDrawer({
             )}
           >
             {displaySpecies.length === 0
-              ? '今日暂无上鱼记录，挂机后将自动实时展示'
-              : '当前筛选分类下暂无渔获'}
+              ? '本日の釣果記録はまだありません。自動釣りを開始するとリアルタイム表示されます'
+              : 'このフィルタに該当する釣果はありません'}
           </div>
         )}
       </div>
@@ -314,7 +314,7 @@ export const IslandSpeciesDrawer = memo(function IslandSpeciesDrawer({
               <span className="shrink-0">{vm.lastCatch.timeLabel}</span>
               {vm.lastCatch.radiant && (
                 <span className="rounded bg-fuchsia-500/25 px-1 py-[0.5px] text-[8.5px] font-bold text-fuchsia-300 shrink-0">
-                  焕彩
+                  レインボー
                 </span>
               )}
               <span
@@ -341,17 +341,17 @@ export const IslandSpeciesDrawer = memo(function IslandSpeciesDrawer({
               </span>
             </>
           ) : (
-            <span>上鱼率 {vm.totalCasts > 0 ? `${formatOneDecimal(vm.catchRatePct)}%` : '—'}</span>
+            <span>釣上率 {vm.totalCasts > 0 ? `${formatOneDecimal(vm.catchRatePct)}%` : '—'}</span>
           )}
         </div>
 
         <div className="shrink-0">
           {clickThroughLocked ? (
-            <span className="text-amber-400 font-semibold">已锁穿透(Alt解锁)</span>
+            <span className="text-amber-400 font-semibold">透過ロック(Alt解除)</span>
           ) : (
             <span>
-              上鱼率 {vm.totalCasts > 0 ? `${formatOneDecimal(vm.catchRatePct)}%` : '—'} · 跑鱼{' '}
-              {vm.escaped} · 超时 {vm.timeouts}
+              釣上率 {vm.totalCasts > 0 ? `${formatOneDecimal(vm.catchRatePct)}%` : '—'} · 逃げ{' '}
+              {vm.escaped} · 時間切れ {vm.timeouts}
             </span>
           )}
         </div>

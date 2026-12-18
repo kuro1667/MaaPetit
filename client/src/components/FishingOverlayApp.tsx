@@ -101,7 +101,7 @@ function SpeciesRow({ item }: { item: OverlaySpeciesItem }) {
         {item.radiantCount > 0 && (
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-fuchsia-500/25 px-1 py-[1px] text-[9px] font-semibold text-fuchsia-200">
             <Sparkles className="h-2.5 w-2.5" />
-            焕彩{item.radiantCount > 1 ? `×${item.radiantCount}` : ''}
+            レインボー{item.radiantCount > 1 ? `×${item.radiantCount}` : ''}
           </span>
         )}
       </div>
@@ -387,19 +387,19 @@ export function FishingOverlayApp() {
       <div
         ref={headerRef}
         onPointerDown={handleHeaderPointerDown}
-        title="单击抬头展开/收起，按住拖动位置"
+        title="ヘッダーをクリックで展開／折りたたみ、ドラッグで移動"
         className="flex items-center justify-between gap-2 px-3 py-2 cursor-grab active:cursor-grabbing border-b border-white/10"
       >
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-400/15 text-emerald-300">
             <Fish className="h-3.5 w-3.5" />
           </div>
-          <span className="text-[12px] font-bold tracking-wide text-white shrink-0">钓鱼日报</span>
+          <span className="text-[12px] font-bold tracking-wide text-white shrink-0">釣果日報</span>
           {config.collapsed ? (
             <div className="flex items-center gap-1.5 text-[11px] tabular-nums text-slate-200 truncate">
-              <span className="font-bold text-white">{vm.totalCatches}条</span>
+              <span className="font-bold text-white">{vm.totalCatches}匹</span>
               {vm.primaryModeCph > 0 && (
-                <span className="text-emerald-300">{formatOneDecimal(vm.primaryModeCph)}/时</span>
+                <span className="text-emerald-300">{formatOneDecimal(vm.primaryModeCph)}/時</span>
               )}
               {(vm.rarityCounts.gold > 0 || vm.rarityCounts.purple > 0) && (
                 <span className="text-slate-300">
@@ -431,7 +431,7 @@ export function FishingOverlayApp() {
                     : 'bg-slate-400'
               }`}
             />
-            {isLive ? '挂机中' : config.preview ? '预览中' : '已连接'}
+            {isLive ? '実行中' : config.preview ? 'プレビュー' : '接続済み'}
           </span>
 
           <button
@@ -440,8 +440,8 @@ export function FishingOverlayApp() {
             onClick={toggleClickThroughLock}
             title={
               config.clickThroughLocked
-                ? '已锁定全窗穿透（按住 Alt 悬停抬头可解锁）'
-                : '智能穿透中（主体穿透，点击锁定全窗穿透）'
+                ? '全画面クリック透過ロック中（Alt を押しながらヘッダーに合わせると解除）'
+                : 'スマート透過中（クリックで全画面透過ロック）'
             }
             className={`flex h-5 w-5 items-center justify-center rounded transition-colors ${
               config.clickThroughLocked
@@ -460,7 +460,7 @@ export function FishingOverlayApp() {
             type="button"
             data-no-drag="true"
             onClick={toggleCollapsed}
-            title={config.collapsed ? '展开详情' : '收起为紧凑条'}
+            title={config.collapsed ? '詳細を展開' : 'コンパクト表示に折りたたむ'}
             className="flex h-5 w-5 items-center justify-center rounded text-slate-300/80 hover:bg-white/10 hover:text-white transition-colors"
           >
             {config.collapsed ? (
@@ -480,54 +480,54 @@ export function FishingOverlayApp() {
           {/* 核心 5 项 KPI */}
           <div className="grid grid-cols-5 gap-2 items-end">
             <div>
-              <div className="text-[10px] text-slate-400">实际总上鱼</div>
+              <div className="text-[10px] text-slate-400">総釣果</div>
               <div className="text-[24px] font-bold leading-none text-white tabular-nums mt-0.5">
                 {vm.totalCatches}
-                <span className="text-[12px] font-medium text-slate-300 ml-0.5">条</span>
+                <span className="text-[12px] font-medium text-slate-300 ml-0.5">匹</span>
               </div>
-              <div className="text-[10px] text-slate-400 mt-1 tabular-nums">{vm.sessionsCount} 场</div>
+              <div className="text-[10px] text-slate-400 mt-1 tabular-nums">{vm.sessionsCount} 回</div>
             </div>
 
             <div>
-              <div className="text-[10px] text-slate-400">收竿次数</div>
+              <div className="text-[10px] text-slate-400">キャスト回数</div>
               <div className="text-[18px] font-bold leading-none text-slate-100 tabular-nums mt-1">
                 {vm.totalCasts}
-                <span className="text-[10px] font-normal text-slate-400 ml-0.5">次</span>
+                <span className="text-[10px] font-normal text-slate-400 ml-0.5">回</span>
               </div>
               <div className="text-[10px] text-slate-400 mt-1 tabular-nums">
-                场均 {formatOneDecimal(vm.avgCastsPerSession)} 次
+                平均 {formatOneDecimal(vm.avgCastsPerSession)} 回
               </div>
             </div>
 
             <div>
-              <div className="text-[10px] text-slate-400">{vm.primaryModeLabel}效率</div>
+              <div className="text-[10px] text-slate-400">{vm.primaryModeLabel}効率</div>
               <div className="text-[18px] font-bold leading-none text-emerald-300 tabular-nums mt-1">
                 {vm.primaryModeCph > 0 ? formatOneDecimal(vm.primaryModeCph) : '—'}
-                <span className="text-[10px] font-normal text-emerald-200/70 ml-0.5">条/时</span>
+                <span className="text-[10px] font-normal text-emerald-200/70 ml-0.5">匹/時</span>
               </div>
               <div className="text-[10px] text-slate-400 mt-1 truncate tabular-nums">
-                {vm.primaryModeLabel} {vm.primaryModeDurationLabel} · {vm.primaryModeCatches}条
+                {vm.primaryModeLabel} {vm.primaryModeDurationLabel} · {vm.primaryModeCatches}匹
               </div>
             </div>
 
             <div>
-              <div className="text-[10px] text-slate-400">上鱼率</div>
+              <div className="text-[10px] text-slate-400">釣上率</div>
               <div className="text-[18px] font-bold leading-none text-cyan-300 tabular-nums mt-1">
                 {vm.totalCasts > 0 ? `${formatOneDecimal(vm.catchRatePct)}%` : '—'}
               </div>
               <div className="text-[10px] text-slate-400 mt-1 tabular-nums">
-                跑鱼 {vm.escaped} · 超时 {vm.timeouts}
+                逃げ {vm.escaped} · 時間切れ {vm.timeouts}
               </div>
             </div>
 
             <div>
-              <div className="text-[10px] text-slate-400">预估收益</div>
+              <div className="text-[10px] text-slate-400">推定収益</div>
               <div className="text-[18px] font-bold leading-none text-amber-300 tabular-nums mt-1">
                 {vm.hasAnyPricedFish ? formatNumber(vm.estimatedRevenue) : '—'}
-                <span className="text-[10px] font-normal text-amber-200/75 ml-0.5">碎钱</span>
+                <span className="text-[10px] font-normal text-amber-200/75 ml-0.5">コイン</span>
               </div>
               <div className="text-[10px] text-slate-400 mt-1 tabular-nums">
-                {vm.hasAnyPricedFish ? `平均 ${formatOneDecimal(vm.avgRevenuePerFish)}/条` : '待统计'}
+                {vm.hasAnyPricedFish ? `平均 ${formatOneDecimal(vm.avgRevenuePerFish)}/匹` : '集計待ち'}
               </div>
             </div>
           </div>
@@ -537,45 +537,45 @@ export function FishingOverlayApp() {
             <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-2">
               <div>
                 <div className="flex items-center gap-1.5 text-[10px]">
-                  <span className="font-semibold text-emerald-300">实际</span>
+                  <span className="font-semibold text-emerald-300">実績</span>
                   <span className="text-slate-400">
-                    上一小时 {vm.prevHour ? vm.prevHour.rangeLabel : '暂无记录'}
+                    前時間 {vm.prevHour ? vm.prevHour.rangeLabel : '記録なし'}
                   </span>
                 </div>
                 {vm.prevHour ? (
                   <>
                     <div className="text-[16px] font-bold text-emerald-300 leading-tight mt-0.5 tabular-nums">
                       {vm.prevHour.cph > 0 ? formatOneDecimal(vm.prevHour.cph) : '—'}
-                      <span className="text-[10px] font-normal text-slate-300 ml-0.5">条/时</span>
+                      <span className="text-[10px] font-normal text-slate-300 ml-0.5">匹/時</span>
                     </div>
                     <div className="text-[10px] text-slate-400 tabular-nums">
-                      {vm.prevHour.catches} 条 · 有效 {vm.prevHour.activeMins} 分 · 折算 1 小时
+                      {vm.prevHour.catches} 匹 · 有効 {vm.prevHour.activeMins} 分 · 1時間換算
                     </div>
                   </>
                 ) : (
-                  <div className="text-[11px] text-slate-500 mt-1">上一小时无渔获记录</div>
+                  <div className="text-[11px] text-slate-500 mt-1">前時間の釣果記録なし</div>
                 )}
               </div>
 
               <div>
                 <div className="flex items-center gap-1.5 text-[10px]">
-                  <span className="font-semibold text-amber-300">预估</span>
+                  <span className="font-semibold text-amber-300">推定</span>
                   <span className="text-slate-400">
-                    本小时 {vm.curHour ? vm.curHour.rangeLabel : '暂无记录'}
+                    現時間 {vm.curHour ? vm.curHour.rangeLabel : '記録なし'}
                   </span>
                 </div>
                 {vm.curHour ? (
                   <>
                     <div className="text-[16px] font-bold text-amber-300 leading-tight mt-0.5 tabular-nums">
                       {vm.curHour.cph > 0 ? formatOneDecimal(vm.curHour.cph) : '—'}
-                      <span className="text-[10px] font-normal text-slate-300 ml-0.5">条/时</span>
+                      <span className="text-[10px] font-normal text-slate-300 ml-0.5">匹/時</span>
                     </div>
                     <div className="text-[10px] text-slate-400 tabular-nums">
-                      {vm.curHour.catches} 条 · 已约 {vm.curHour.elapsedMins} 分 · 按本小时样本
+                      {vm.curHour.catches} 匹 · 約 {vm.curHour.elapsedMins} 分経過
                     </div>
                   </>
                 ) : (
-                  <div className="text-[11px] text-slate-500 mt-1">本小时尚未上鱼</div>
+                  <div className="text-[11px] text-slate-500 mt-1">現時間の釣果なし</div>
                 )}
               </div>
             </div>
@@ -585,10 +585,10 @@ export function FishingOverlayApp() {
           {vm.hourlySlots.length > 0 && (
             <div className="border-t border-white/10 pt-2">
               <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5">
-                <span>6点后 每小时实际 · 条数 · 条/时</span>
+                <span>6時以降 毎時実績 · 匹数 · 匹/時</span>
                 <span>
-                  {firstHourLabel ? `${firstHourLabel} 起 · ` : ''}
-                  {vm.hourlySlots.length} 小时
+                  {firstHourLabel ? `${firstHourLabel}〜 · ` : ''}
+                  {vm.hourlySlots.length} 時間
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">

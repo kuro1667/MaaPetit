@@ -602,11 +602,11 @@ export function DebugOverlayApp() {
                 {reelBadge.label}
               </div>
               <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-300">
-                <span>红线:{reel?.red_pauses ?? 0}</span>
-                <span>线锁:{reel?.line_locked ? '已锁' : '全区'}</span>
+                <span>赤線:{reel?.red_pauses ?? 0}</span>
+                <span>線ロック:{reel?.line_locked ? 'ロック中' : '全体'}</span>
                 {reel?.hdr_guard && <span className="text-amber-300">HDR</span>}
                 {typeof reel?.bg_ignored === 'number' && reel.bg_ignored > 0 && (
-                  <span>屏蔽:{reel.bg_ignored}</span>
+                  <span>除外:{reel.bg_ignored}</span>
                 )}
               </div>
             </div>
@@ -624,7 +624,7 @@ export function DebugOverlayApp() {
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span>{t('debugOverlay.cardFishShadow')}</span>
                 <span className="font-mono text-slate-300">
-                  {shadow?.reticle_state ? `落点:${shadow.reticle_state}` : shadow?.is_gold ? '金影' : '--'}
+                  {shadow?.reticle_state ? `着水:${shadow.reticle_state}` : shadow?.is_gold ? '金影' : '--'}
                 </span>
               </div>
               <div className="text-[11px] font-semibold text-slate-100 truncate">
@@ -632,12 +632,12 @@ export function DebugOverlayApp() {
               </div>
               <div className="text-[10px] font-mono text-slate-300 truncate">
                 {shadow?.retreat_reason
-                  ? `回退:${shadow.retreat_reason}${shadow.cooldown_s ? ` (${shadow.cooldown_s}s)` : ''}`
+                  ? `後退:${shadow.retreat_reason}${shadow.cooldown_s ? ` (${shadow.cooldown_s}s)` : ''}`
                   : shadow?.x !== undefined && shadow?.y !== undefined
                     ? `(${shadow.x},${shadow.y})${shadow.dist_px ? ` · ${Math.round(shadow.dist_px)}px` : ''}`
                     : shadow?.cooldown_s
-                      ? `冷却 ${shadow.cooldown_s}s`
-                      : '扫描海面中'}
+                      ? `待機 ${shadow.cooldown_s}s`
+                      : '海面スキャン中'}
               </div>
             </div>
 
@@ -652,15 +652,15 @@ export function DebugOverlayApp() {
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span>{t('debugOverlay.cardPatrol')}</span>
                 <span className="font-mono text-slate-300">
-                  {patrol?.sprinting ? '疾跑' : patrol ? '步行' : '--'}
+                  {patrol?.sprinting ? 'ダッシュ' : patrol ? '歩行' : '--'}
                 </span>
               </div>
               <div className="text-[11px] font-semibold text-slate-100 truncate">
-                {patrol?.recovery || (patrol ? `正常沿岸 (${patrol.ocean_side === 'left' ? '左海' : '右海'})` : '未巡逻')}
+                {patrol?.recovery || (patrol ? `海岸巡回中 (${patrol.ocean_side === 'left' ? '左海' : '右海'})` : '巡回停止')}
               </div>
               <div className="flex flex-wrap gap-x-2 text-[10px] font-mono text-slate-300">
                 <span>海:{patrol ? `${Math.round((patrol.ocean_ratio ?? 0) * 100)}%` : '--'}</span>
-                <span>卡路阶:{patrol?.stall_streak ?? 0}</span>
+                <span>スタック段:{patrol?.stall_streak ?? 0}</span>
                 <span>停滞:{patrol?.stall_ticks ?? 0}/5</span>
               </div>
             </div>
@@ -678,18 +678,18 @@ export function DebugOverlayApp() {
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span>{t('debugOverlay.cardBite')}</span>
                 <span className="font-mono text-slate-300">
-                  {bite?.hit ? 'HIT' : bite?.fish_present === false ? '鱼影远离' : bite ? '监控中' : '--'}
+                  {bite?.hit ? 'HIT' : bite?.fish_present === false ? '魚影離脱' : bite ? '監視中' : '--'}
                 </span>
               </div>
               <div className="text-[11px] font-semibold text-slate-100 truncate">
                 {bite?.hit
-                  ? `已咬钩 (cc=${(bite.cc_score ?? 0).toFixed(2)})`
+                  ? `ヒット (cc=${(bite.cc_score ?? 0).toFixed(2)})`
                   : bite
                     ? `${(bite.elapsed_s ?? 0).toFixed(1)}s / ${bite.timeout_s ?? '--'}s`
-                    : '待抛竿'}
+                    : 'キャスト待ち'}
               </div>
               <div className="flex flex-wrap gap-x-2 text-[10px] font-mono text-slate-300">
-                <span>丢失:{bite?.miss_streak ?? 0}/3</span>
+                <span>ロスト:{bite?.miss_streak ?? 0}/3</span>
                 <span>Tab:{bite?.tab_streak ?? 0}/3</span>
                 {bite?.sq_score !== undefined && <span>sq:{bite.sq_score.toFixed(2)}</span>}
               </div>
