@@ -435,13 +435,13 @@ _LOG_REGEX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^自动拾取已触发 (\d+) 次（(.+?) / (.+?)）。$"),
      r"自動拾得を \1 回実行しました（\2 / \3）。"),
     (re.compile(r"^未能通过拱桥视觉定位当前位置，请站在星空街市蓝金色拱桥附近后重试。$"),
-     "アーチ橋の視覚位置合わせに失敗しました。銀河バザールのアーチ橋付近に立ってから再試行してください。"),
+     "アーチ橋の視覚位置合わせに失敗しました。スターマーケットのアーチ橋付近に立ってから再試行してください。"),
     (re.compile(r"^过桥或 180° 掉头后未能重新定位拱桥位姿，街市绕桥钓鱼安全停止。$"),
-     "橋通過または 180° 折り返し後にアーチ橋を再認識できなかったため、銀河バザール橋巡回釣りを安全停止します。"),
+     "橋通過または 180° 折り返し後にアーチ橋を再認識できなかったため、スターマーケット橋巡回釣りを安全停止します。"),
     (re.compile(r"^断线重连后未能重新定位街市拱桥，街市绕桥钓鱼安全停止。$"),
-     "回線再接続後にアーチ橋を再認識できなかったため、銀河バザール橋巡回釣りを安全停止します。"),
+     "回線再接続後にアーチ橋を再認識できなかったため、スターマーケット橋巡回釣りを安全停止します。"),
     (re.compile(r"^前往 (.+?) 时丢失拱桥定位，街市绕桥钓鱼安全停止。$"),
-     r"\1 への移動中にアーチ橋の位置を見失ったため、銀河バザール橋巡回釣りを安全停止します。"),
+     r"\1 への移動中にアーチ橋の位置を見失ったため、スターマーケット橋巡回釣りを安全停止します。"),
     (re.compile(r"^(.+?)检测到其他玩家已出竿（(.+?)），触发抢鱼回避，前往下一个点位。$"),
      r"\1で他プレイヤーの釣り（\2）を検知したため、競合回避して次のスポットへ移動します。"),
     (re.compile(r"^(.+?)瞄准期间检测到其他玩家已出竿，放弃抛竿并前往下一个点位。$"),
@@ -971,7 +971,7 @@ _LOG_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("轮）", "回）"),
     ("已钓够 ", "目標 "),
     ("已达到 ", "上限 "),
-    (" 分钟", " 分に到達"),
+    (" 分钟", " 分"),
     (" 条", " 匹"),
     ("自定义停止（未配置有效条件）", "カスタム停止（有効条件未設定）"),
     ("自定义停止：", "カスタム停止："),
@@ -1030,22 +1030,49 @@ def expand_pickup_exact_labels(labels: Iterable[str]) -> tuple[str, ...]:
     return tuple(out)
 
 
+def _translate_single_line(text: str) -> str:
+    if not text or not _CJK_RE.search(text):
+        return text
+    from maapetit.agent.ja_l10n_extra import (
+        EXTRA_LOG_REGEX_RULES,
+        EXTRA_LOG_REPLACEMENTS,
+        INLINE_LOG_REGEX_RULES,
+    )
+
+    out = text
+    matched_full = False
+    for pattern, repl in _LOG_REGEX_RULES:
+        new_out, count = pattern.subn(repl, out)
+        if count:
+            out = new_out
+            matched_full = True
+            break
+    if not matched_full:
+        for pattern, repl in EXTRA_LOG_REGEX_RULES:
+            new_out, count = pattern.subn(repl, out)
+            if count:
+                out = new_out
+                break
+    for pattern, repl in INLINE_LOG_REGEX_RULES:
+        out = pattern.sub(repl, out)
+    for zh, ja in EXTRA_LOG_REPLACEMENTS:
+        if zh in out:
+            out = out.replace(zh, ja)
+    for zh, ja in _LOG_REPLACEMENTS:
+        if zh in out:
+            out = out.replace(zh, ja)
+    return out
+
+
 def translate_log(text: str | None) -> str | None:
     """Translate known Simplified Chinese agent log messages to natural Japanese."""
     if not text or not isinstance(text, str):
         return text
     if not _CJK_RE.search(text):
         return text
-    out = text
-    for pattern, repl in _LOG_REGEX_RULES:
-        new_out, count = pattern.subn(repl, out)
-        if count:
-            out = new_out
-            break
-    for zh, ja in _LOG_REPLACEMENTS:
-        if zh in out:
-            out = out.replace(zh, ja)
-    return out
+    if "\n" in text:
+        return "\n".join(_translate_single_line(line) for line in text.splitlines())
+    return _translate_single_line(text)
 
 
 _OVERLAY_TOKEN_JA: tuple[tuple[str, str], ...] = (
