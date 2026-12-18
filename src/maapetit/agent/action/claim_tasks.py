@@ -898,7 +898,7 @@ def _wait_redeem_submit_ready(runtime: Runtime, timeout: float = 7.5) -> bool:
         frame = runtime.capture()
         hits = runtime.ocr(roi=REDEEM_SUBMIT_ROI, frame=frame)
         text = "".join(h.text.strip() for h in hits)
-        if "兑换" in text and not any(ch in text for ch in ("(", "（", "s", "S", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")):
+        if ("兑换" in text or "交換" in text) and not any(ch in text for ch in ("(", "（", "s", "S", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")):
             return True
         if task_time.monotonic() >= deadline:
             return False

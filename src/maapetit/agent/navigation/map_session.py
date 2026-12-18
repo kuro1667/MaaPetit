@@ -39,8 +39,8 @@ MAP_TRACK_BTN_FALLBACK = (1135, 527)
 MAP_CLOSE_PT = (1222, 40)
 VK_M = ord("M")
 
-MAP_TRACK_START_LABELS = ("寻找房屋", "寻找友邻", "寻找设施", "寻找", "追踪")
-MAP_TRACK_ACTIVE_LABELS = ("取消寻找", "取消追踪")
+MAP_TRACK_START_LABELS = ("寻找房屋", "寻找友邻", "寻找设施", "寻找", "追踪", "家を探す", "隣人を探す", "施設を探す", "探す", "追跡")
+MAP_TRACK_ACTIVE_LABELS = ("取消寻找", "取消追踪", "追跡解除", "追跡を解除", "探すのをやめる")
 MAP_TRACK_CONFIRM_ROI = (400, 360, 480, 200)
 MAP_TRACK_CONFIRM_LABELS = ("确认", "确定", "替换", "確認", "変更", "OK")
 MAP_NPC_TEMPLATES: dict[str, str] = {

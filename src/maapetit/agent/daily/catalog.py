@@ -342,32 +342,34 @@ def check_dialogue_speaker(
 
 # Official phone app labels (BMobilePhoneCfg slot 397 + BOpenStateCfg slot 525)
 PHONE_APPS: dict[str, tuple[str, ...]] = {
-    "lemi_footprints": ("络米足迹", "每日足迹"),
-    "activity_center": ("活动中心", "活动"),
+    "lemi_footprints": ("络米足迹", "每日足迹", "ルミートレイル", "トレイルノート"),
+    "activity_center": ("活动中心", "活动", "イベントセンター", "イベント"),
     "little_corner": ("小街角",),
-    "star_express": ("星订单",),
-    "curio_shop": ("奇物商城", "商城"),
+    "star_express": ("星订单", "スターオーダー"),
+    "curio_shop": ("奇物商城", "商城", "ルミーマート", "ルミーテレショップ"),
     "curio_gacha": ("奇物礼盒",),
-    "map": ("地图",),
+    "map": ("地图", "マップ"),
     "stellar_bay": ("星湾",),
-    "friend_social": ("友呼",),
-    "memo": ("备忘录",),
-    "camera": ("相机",),
-    "photo_album": ("相册",),
-    "planet_build": ("星球建设",),
-    "appearance": ("穿搭盒子",),
+    "friend_social": ("友呼", "Yoohoo"),
+    "memo": ("备忘录", "メモ"),
+    "camera": ("相机", "カメラ"),
+    "photo_album": ("相册", "アルバム"),
+    "planet_build": ("星球建设", "星づくり"),
+    "appearance": ("穿搭盒子", "コーデ"),
     "diy_handbook": ("创想卡集",),
-    "codex": ("拾光收藏",),
+    "codex": ("拾光收藏", "万象收藏", "万象フォリオ"),
     "homi_decor": ("米友家装",),
-    "life_guide": ("生活指南",),
-    "unstuck": ("脱离",),
+    "life_guide": ("生活指南", "ガイド"),
+    "unstuck": ("脱离", "脱出"),
 }
 
 # Known daily/sign-in activity tabs (BActivityUICfg, slot 16)
 ACTIVITY_DAILY_TABS: tuple[str, ...] = (
     "暖冬集雪签",
     "树下七日七盏茶",
+    "樹の下でお茶を7杯",
     "种星成长礼",
+    "惑星栽培成長ギフト",
     "冬天送温暖",
     "新春年货铺",
     "野咖啡代理店长",
@@ -376,6 +378,8 @@ ACTIVITY_DAILY_TABS: tuple[str, ...] = (
     "烟火迎新年",
     "牵星日，相遇星光",
     "致种星人的一封信",
+    "ホシミビトへの手紙",
+    "星トモでおそろコーデしよう",
 )
 
 # 78 rotating daily footprint missions (BDailyMissionGroupCfg, slot 161)
