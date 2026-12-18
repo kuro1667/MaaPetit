@@ -740,6 +740,33 @@ _LOG_REGEX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
      r"投入済みの食材 \1 個を取り外しています。"),
     (re.compile(r"^图鉴同步失败：(.+)$"),
      r"万象フォリオ同期に失敗しました：\1"),
+    # Recipe Hint & Overlay
+    (re.compile(r"^菜谱解锁提示已启动。请切到游戏并选择「待掌握」菜肴。$"),
+     "レシピ解放ヒントを起動しました。ゲーム画面に切り替え、「未習得」の料理を選択してください。"),
+    (re.compile(r"^菜谱解锁提示需要连接 Windows 游戏窗口。$"),
+     "レシピ解放ヒントは Windows のゲームウィンドウへの接続が必要です。"),
+    (re.compile(r"^等待进入烹饪界面$"),
+     "調理画面の待機中"),
+    (re.compile(r"^请打开烹饪界面并选择待掌握菜谱$"),
+     "調理画面を開いて未習得レシピを選択してください"),
+    (re.compile(r"^请打开烹饪界面，识别后自动继续$"),
+     "調理画面を開くと認識後に自動で続行します"),
+    (re.compile(r"^等待选择菜谱$"),
+     "レシピ選択を待機中"),
+    (re.compile(r"^请在普通烹饪中选中一道待掌握菜谱$"),
+     "通常調理で未習得レシピを1つ選択してください"),
+    (re.compile(r"^暂无匹配的本地配方$"),
+     "一致するローカルレシピ資料がありません"),
+    (re.compile(r"^暂无可确认的解锁资料$"),
+     "確認可能な解放資料がありません"),
+    (re.compile(r"^正在检查厨具和食材$"),
+     "調理器具と食材を確認中"),
+    (re.compile(r"^正在自动继续$"),
+     "自動で続行しています"),
+    (re.compile(r"^识别可用食材 · 已记录 (\d+) 种$"),
+     r"使用可能な食材を認識中 · \1 種記録済み"),
+    (re.compile(r"^(.+?) · 正在复核结算菜名$"),
+     r"\1 · リザルト料理名を照合中"),
 )
 
 # Ordered phrase replacements for translating Simplified Chinese agent logs into Japanese.
@@ -994,3 +1021,83 @@ def translate_log(text: str | None) -> str | None:
         if zh in out:
             out = out.replace(zh, ja)
     return out
+
+
+_OVERLAY_TOKEN_JA: tuple[tuple[str, str], ...] = (
+    ("特优（紫色）", "紫品質"),
+    ("顶级（金色）", "金品質"),
+    ("煮锅", "鍋"),
+    ("烤箱", "オーブン"),
+    ("榨汁机", "ミキサー"),
+    ("水果类/鲜花", "フルーツ／花"),
+    ("素菜/荤菜", "野菜／肉魚"),
+    ("红色水果", "赤いフルーツ"),
+    ("绿色水果", "緑のフルーツ"),
+    ("蓝色水果", "青いフルーツ"),
+    ("黄色水果", "黄色いフルーツ"),
+    ("红色蔬菜", "赤い野菜"),
+    ("绿色蔬菜", "緑の野菜"),
+    ("黄色蔬菜", "黄色い野菜"),
+    ("水果类", "フルーツ類"),
+    ("蔬菜类", "野菜類"),
+    ("谷物类", "穀物類"),
+    ("虾类", "エビ類"),
+    ("蟹类", "カニ類"),
+    ("贝类", "貝類"),
+    ("鱼类", "魚類"),
+    ("淡水鱼", "淡水魚"),
+    ("海鱼", "海水魚"),
+    ("海鲜", "シーフード"),
+    ("鲜花", "花"),
+    ("荤菜", "肉・魚"),
+    ("仙人掌果", "サボテンの実"),
+    ("卷心菜", "キャベツ"),
+    ("土豆", "ジャガイモ"),
+    ("大蒜", "ニンニク"),
+    ("牛油果", "アボカド"),
+    ("玉米", "トウモロコシ"),
+    ("甜瓜", "メロン"),
+    ("番茄", "トマト"),
+    ("百香果", "パッションフルーツ"),
+    ("火龙果", "ドラゴンフルーツ"),
+    ("竹笋", "タケノコ"),
+    ("胡萝卜", "ニンジン"),
+    ("芒果", "マンゴー"),
+    ("苹果", "リンゴ"),
+    ("茄子", "ナス"),
+    ("草莓", "イチゴ"),
+    ("菠萝", "パイナップル"),
+    ("蓝莓", "ブルーベリー"),
+    ("蘑菇", "キノコ"),
+    ("辣椒", "トウガラシ"),
+    ("黄瓜", "キュウリ"),
+    ("龙虾", "ロブスター"),
+    ("海胆", "ウニ"),
+    ("李子", "スモモ"),
+    ("水稻", "イネ"),
+    ("小麦", "小麦"),
+    ("奶", "ミルク"),
+    ("蛋", "卵"),
+    ("肉", "肉"),
+)
+
+
+def translate_overlay(text: str) -> str:
+    """Translate multi-line Win32 HUD overlay cards (recipe hints & cooking status) into Japanese."""
+    if not text or not _CJK_RE.search(text):
+        return text
+    from maapetit.agent.ja_item_catalog import CHS_TO_JA_RECIPE
+
+    out_lines: list[str] = []
+    for line in text.splitlines():
+        tr = translate_log(line) or line
+        if "  ·  " in tr:
+            head, sep, tail = tr.partition("  ·  ")
+            tr = CHS_TO_JA_RECIPE.get(head.strip(), head) + sep + tail
+        elif tr.strip() in CHS_TO_JA_RECIPE:
+            tr = CHS_TO_JA_RECIPE[tr.strip()]
+        for src, dst in _OVERLAY_TOKEN_JA:
+            if src in tr:
+                tr = tr.replace(src, dst)
+        out_lines.append(tr)
+    return "\n".join(out_lines)

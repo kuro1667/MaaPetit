@@ -35,6 +35,9 @@ class Overlay:
         self.surface = None
 
     def display(self, game, card):
+        from maapetit.agent.ja_l10n import translate_overlay
+
+        card = translate_overlay(card)
         origin, area = t.POINT(), t.RECT()
         if not get_rect(game, win.byref(area)) or not to_screen(game, win.byref(origin)):
             self.hide()
@@ -67,7 +70,7 @@ class Overlay:
         canvas = api(g, "CreateCompatibleDC", t.HDC, t.HDC)(screen)
         font = api(g, "CreateFontW", t.HFONT, *([win.c_int] * 5),
                    *([t.DWORD] * 8), t.LPCWSTR)(
-                       -font_size, 0, 0, 0, 500, 0, 0, 0, 1, 0, 0, 4, 0, "Microsoft YaHei UI")
+                       -font_size, 0, 0, 0, 500, 0, 0, 0, 1, 0, 0, 4, 0, "Yu Gothic UI")
         original_font = select(canvas, font)
         bitmap = brush = original_bitmap = None
         try:
