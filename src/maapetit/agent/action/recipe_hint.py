@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import sys
@@ -21,7 +22,7 @@ from maapetit.agent.ja_item_catalog import JA_RECIPE_TO_CHS
 from maapetit.agent.registration import agent_action
 
 
-TITLE_ROI = (475, 175, 195, 48)
+TITLE_ROI = (475, 168, 340, 68)
 APPLIANCES = {"pot": "煮锅", "oven": "烤箱", "juicer": "榨汁机"}
 QUALITY = {"purple": "特优（紫色）", "gold": "顶级（金色）"}
 
@@ -37,6 +38,29 @@ _JA_RECIPE_KEY_TO_CHS_KEY: dict[str, str] = {
 def recipe_key(text: str) -> str:
     norm = re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", text)).casefold()
     return _JA_RECIPE_KEY_TO_CHS_KEY.get(norm, norm)
+
+
+def resolve_recipe_key(text: str, recipes: dict[str, Any]) -> str:
+    """Resolve an OCR dish title (Chinese or Japanese, even truncated/slightly noisy) to a recipe key."""
+    key = recipe_key(text)
+    if not key or key in recipes:
+        return key
+    norm = re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", text)).casefold()
+    if len(norm) >= 3:
+        # 1. Prefix match (handles UI ellipsis truncation like "三色フルーツのミー...")
+        prefix_hits = [
+            chs_key
+            for ja_key, chs_key in _JA_RECIPE_KEY_TO_CHS_KEY.items()
+            if chs_key in recipes and (ja_key.startswith(norm) or norm.startswith(ja_key))
+        ]
+        if len(prefix_hits) == 1:
+            return prefix_hits[0]
+        # 2. Fuzzy match (handles minor JP OCR glitches like ソ/ン, シ/ツ, ー/-)
+        ja_candidates = [ja_key for ja_key, chs_key in _JA_RECIPE_KEY_TO_CHS_KEY.items() if chs_key in recipes]
+        close = difflib.get_close_matches(norm, ja_candidates, n=1, cutoff=0.72)
+        if close:
+            return _JA_RECIPE_KEY_TO_CHS_KEY[close[0]]
+    return key
 
 
 def recipe_card(recipe: dict[str, Any]) -> str:
@@ -87,7 +111,12 @@ def read_dish(
         title = normalized[y:y + height, x:x + width]
         title = cv2.resize(title, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
         hits = runtime.ocr(frame=title, roi=(0, 0, title.shape[1], title.shape[0]))
-        return max(hits, key=lambda hit: hit.score).text if hits else ""
+        if not hits:
+            return ""
+        if len(hits) == 1:
+            return hits[0].text
+        ordered = sorted(hits, key=lambda hit: (hit.box[1] // 24, hit.box[0]))
+        return "".join(hit.text.strip() for hit in ordered if hit.text and hit.text.strip())
 
     if vision.detect_explore_button(normalized):
         return cast(str, read_roi(TITLE_ROI))
@@ -165,7 +194,7 @@ class RecipeHintAction(CustomAction):
                         continue
                 if text:
                     waiting = False
-                key = recipe_key(text)
+                key = resolve_recipe_key(text, recipes)
                 if key and key == previous and game_is_foreground(hwnd) and not runtime.stopped:
                     recipe = recipes.get(key)
                     overlay.display(hwnd, recipe_card(recipe) if recipe else f"{text}\n暂无匹配的本地配方")

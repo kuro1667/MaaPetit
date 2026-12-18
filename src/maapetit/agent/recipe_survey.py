@@ -5,14 +5,15 @@ import json
 import cv2
 
 
-PICKER_LABEL_ROI = (129, 10, 98, 27)
-PICKER_NAME_ROI = (130, 39, 238, 35)
+PICKER_LABEL_ROI = (129, 10, 145, 27)
+PICKER_NAME_ROI = (130, 39, 340, 38)
+_PICKER_LABELS = frozenset(("探索菜肴", "調理してみる", "レシピ探索", "料理探索"))
 
 
 def read_exploration_picker(read_roi):
     """Identify the dedicated exploration picker by its title and dish name."""
-    label = read_roi(PICKER_LABEL_ROI)
-    if "".join(label.split()) != "探索菜肴":
+    label = "".join(read_roi(PICKER_LABEL_ROI).split())
+    if label not in _PICKER_LABELS:
         return ""
     return read_roi(PICKER_NAME_ROI).strip()
 

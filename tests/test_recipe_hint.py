@@ -209,7 +209,7 @@ class RecipeHintTests(unittest.TestCase):
         vision.detect_explore_button.return_value = object()
         runtime.ocr.return_value = [SimpleNamespace(score=0.99, text="番茄烤薯饼")]
         self.assertEqual(read_dish(runtime, vision, frame), "番茄烤薯饼")
-        self.assertEqual(runtime.ocr.call_args.kwargs["frame"].shape, (96, 390, 3))
+        self.assertEqual(runtime.ocr.call_args.kwargs["frame"].shape, (136, 680, 3))
         self.assertEqual(read_dish(runtime, vision, frame[:, :1152]), "")
         self.assertEqual(runtime.ocr.call_count, 1)
 
