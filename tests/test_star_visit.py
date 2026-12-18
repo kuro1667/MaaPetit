@@ -148,14 +148,15 @@ def test_main_menu_to_multiplayer_to_use_tab():
     hud[35:67, 70:113] = cv2.cvtColor(icon, cv2.COLOR_GRAY2BGR)
     menu = np.zeros_like(hud)
     other_tab = menu.copy()
-    other_tab[157:184, 500:604] = 255 - screen()[157:184, 500:604]
+    uh, uw = star._template("star_code_use").shape
+    other_tab[157 : 157 + uh, 500 : 500 + uw] = 255 - screen()[157 : 157 + uh, 500 : 500 + uw]
     blank = screen()
     rt.capture.side_effect = [hud, menu, other_tab, blank]
     rt.find_text.side_effect = [None, Mock(score=.93, box=(295, 587, 70, 22))]
     assert star.open_panel(rt) is blank
     assert rt.click.call_args_list[0].kwargs == {"hold_alt": True}
     rt.click_box.assert_called_once_with((295, 587, 70, 22))
-    assert rt.click.call_args_list[-1].args == (552, 170)
+    assert rt.click.call_args_list[-1].args == (500 + uw // 2, 157 + uh // 2)
 
 
 def test_shared_visit_restores_caller_state_when_stopped():
