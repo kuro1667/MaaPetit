@@ -775,12 +775,22 @@ JAPANESE_CREATURE_ALIASES: dict[str, str] = {
     "ワダチザルガイ": "女神鸟尾蛤",
     "淡水シタビラメ": "费氏舌鳎",
     "雪だるまワラジムシ": "雪人鼠妇",
+    # Shortened in-game dialogue forms observed in official Japanese catch lines
+    "ヤシガイ": "椰子螺",
+    "コブシガニ": "疙瘩拳蟹",
 }
 
 _SAFE_LONG_CHINESE_CREATURE_ALIASES: dict[str, str] = {
-    alias: target
-    for alias, target in {**CHINESE_FISH_ALIASES, **CHINESE_SHORE_INSECT_ALIASES, **JAPANESE_CREATURE_ALIASES}.items()
-    if len(alias) >= 3 and target in _CATALOG
+    **{
+        alias: target
+        for alias, target in {**CHINESE_FISH_ALIASES, **CHINESE_SHORE_INSECT_ALIASES}.items()
+        if len(alias) >= 3 and target in _CATALOG
+    },
+    **{
+        alias: target
+        for alias, target in JAPANESE_CREATURE_ALIASES.items()
+        if len(alias) >= 2 and target in _CATALOG
+    },
 }
 
 _ENGLISH_CREATURE_PATTERN = "|".join(

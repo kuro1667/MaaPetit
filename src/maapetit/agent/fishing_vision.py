@@ -200,7 +200,15 @@ _DIALOGUE_TAIL_NAME_RADIANT_RE = re.compile(
 )
 _NON_NAME_CHARS_RE = re.compile(r"[^\u4e00-\u9fffA-Za-z0-9·•\-]")
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
-_RADIANT_KEYWORDS = ("焕彩个体", "焕发了新光彩", "焕彩", "シャイニー", "きらめく", "色違い")
+_RADIANT_KEYWORDS = (
+    "焕彩个体",
+    "焕发了新光彩",
+    "焕彩",
+    "レインボー個体",
+    "新たな輝きを見せてくれる",
+    "レインボー",
+    "シャイニー",
+)
 _SAFE_LONG_CHINESE_ALIASES: dict[str, str] = {
     alias: target for alias, target in CHINESE_FISH_ALIASES.items() if len(alias) >= 3
 }
