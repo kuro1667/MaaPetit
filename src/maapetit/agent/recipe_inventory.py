@@ -36,6 +36,10 @@ TAB_ALIASES = {
     "水果": 1, "鲜花类": 2, "花卉": 2, "鱼类": 3,
     "赶海生物": 4, "海鲜": 4, "拾潮生物": 4,
     "谷物类": 5, "蔬菜": 6, "其他食材": 7,
+    "すべて": 0, "全て": 0,
+    "フルーツ": 1, "果物": 1, "花": 2, "草花": 2,
+    "魚": 3, "魚類": 3, "海産物": 4, "潮干狩り": 4,
+    "穀物": 5, "野菜": 6, "その他": 7,
 }
 
 
@@ -175,7 +179,8 @@ def usable_stock(stock, reserve):
 
 
 def single_portion(lines):
-    return [line for line in lines if "份" in line] == ["可烹饪1份"]
+    portion_lines = [line for line in lines if "份" in line or "調理可能" in line]
+    return portion_lines in (["可烹饪1份"], ["1個調理可能"], ["1品調理可能"], ["調理可能1"])
 
 
 def within_reserve(count, chosen, key, reserve, initial=None):

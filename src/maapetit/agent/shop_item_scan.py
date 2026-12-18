@@ -67,7 +67,10 @@ CATALOG_STATUS_NETWORK_ERROR = "network_error"
 MIN_RECOGNIZED_TEXT_LEN = 4
 MAX_RECOGNIZED_TEXT_LEN = 15
 IGNORED_RECOGNITION_TEXTS = frozenset(
-    {"格连", "打开货柜", "进入格连商店", "回收服饰", "查看展牌"}
+    {
+        "格连", "打开货柜", "进入格连商店", "回收服饰", "查看展牌",
+        "グレン", "グレンマートに入る", "グレンショップに入る", "陳列棚を開く", "衣装を回収", "看板を見る",
+    }
 )
 
 

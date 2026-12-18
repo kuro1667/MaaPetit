@@ -11,6 +11,8 @@ from __future__ import annotations
 import time
 from typing import Any, Iterable
 
+from maapetit.agent.ja_l10n import expand_ocr_patterns
+
 # 顶部标题栏区域（1280×720 参考坐标），覆盖四个标题文字。
 TITLE_ROW_ROI: tuple[int, int, int, int] = (560, 70, 680, 60)
 
@@ -81,12 +83,13 @@ def find_title_center(
     name: str,
 ) -> tuple[int, int] | None:
     """从 OCR 命中中查找标题文字，返回匹配标题组的中心点。"""
-    expected = _normalize_text(name)
-    if not expected:
+    expected_list = [_normalize_text(p) for p in expand_ocr_patterns([name]) if _normalize_text(p)]
+    if not expected_list:
         return None
     for text, (x, y, w, h) in title_groups(hits):
+        norm = _normalize_text(text)
         # 使用包含判断，兼容 OCR 把目标标题与其他文字粘在一起的情况。
-        if expected in _normalize_text(text):
+        if any(expected in norm for expected in expected_list):
             return (x + w // 2, y + h // 2)
     return None
 

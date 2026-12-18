@@ -33,11 +33,11 @@ ITEM_CN_NAME = {
 }
 ITEM_EXACT_NAMES: dict[str, frozenset[str]] = {
     "meat": frozenset(("肉", "meat")),
-    "egg": frozenset(("蛋", "egg")),
-    "milk": frozenset(("奶", "milk")),
+    "egg": frozenset(("蛋", "egg", "卵")),
+    "milk": frozenset(("奶", "milk", "ミルク", "牛乳")),
 }
 
-GROCERY_TAB_KEYWORDS = ("杂货小物", "Groceries", "Sundries", "General")
+GROCERY_TAB_KEYWORDS = ("杂货小物", "Groceries", "Sundries", "General", "雑貨", "日用品")
 NON_GROCERY_SHOP_TAB_KEYWORDS = (
     "备忘所需",
     "缤纷园艺",
@@ -46,9 +46,13 @@ NON_GROCERY_SHOP_TAB_KEYWORDS = (
     "Planet",
     "Memo",
     "Wishlist",
+    "園芸",
+    "ガーデニング",
+    "星づくり",
+    "メモ",
 )
-MODAL_HEADER_TITLES = ("购买物品", "purchase item", "purchase")
-MODAL_BUY_BUTTON_LABELS = frozenset(("购买", "buy"))
+MODAL_HEADER_TITLES = ("购买物品", "purchase item", "purchase", "アイテム購入", "購入確認", "購入")
+MODAL_BUY_BUTTON_LABELS = frozenset(("购买", "buy", "購入", "購入する"))
 MODAL_FORBIDDEN_KEYWORDS = (
     "充值",
     "兑换",
@@ -76,6 +80,12 @@ MODAL_FORBIDDEN_KEYWORDS = (
     "insufficient",
     "not enough",
     "payment",
+    "チャージ",
+    "交換",
+    "決済",
+    "課金",
+    "購入上限",
+    "上限",
 )
 REWARD_OVERLAY_KEYWORDS = (
     "获得物品",
@@ -85,6 +95,9 @@ REWARD_OVERLAY_KEYWORDS = (
     "Items Obtained",
     "Tap to continue",
     "Click to continue",
+    "アイテムゲット",
+    "画面を押して続ける",
+    "タップして続ける",
 )
 SAFE_DISMISS_XY = (640, 675)
 TOP_TAB_BAR_ROI = (80, 0, 1120, 145)
@@ -802,7 +815,7 @@ class ShopBulkBuyVision:
         if callable(getattr(runtime, "find_text", None)):
             if runtime.find_text(MODAL_FORBIDDEN_KEYWORDS, roi=full_modal_roi, frame=frame, ignore_case=True) is not None:
                 return (False, "forbidden_modal_keyword")
-            if runtime.find_text(("购买物品", "Purchase Item", "Purchase"), roi=modal.header_roi, frame=frame, ignore_case=True) is None:
+            if runtime.find_text(("购买物品", "Purchase Item", "Purchase", "アイテム購入", "購入確認", "購入"), roi=modal.header_roi, frame=frame, ignore_case=True) is None:
                 return (False, "modal_header_mismatch")
             if runtime.find_text(tuple(ITEM_EXACT_NAMES[item_key]), roi=modal.title_roi, frame=frame, exact=True, ignore_case=True) is None:
                 return (False, "item_name_mismatch")
