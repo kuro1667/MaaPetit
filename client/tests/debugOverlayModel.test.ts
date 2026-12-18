@@ -74,7 +74,7 @@ describe('debugOverlayModel', () => {
     expect(
       classifyReelLineBadge({ line_state: 'red_danger', lmb_down: false }),
     ).toEqual({
-      label: '红线预警 · 松手泄压',
+      label: '赤線警告 · テンション解放',
       tone: 'danger',
       pulse: true,
     });

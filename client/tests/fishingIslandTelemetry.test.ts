@@ -45,9 +45,9 @@ describe('buildIslandLiveActivity', () => {
 
     expect(view.kind).toBe('reel_danger');
     expect(view.danger).toBe(true);
-    expect(view.badge).toBe('红线预警');
-    expect(view.detail).toContain('红线:2');
-    expect(view.detail).toContain('松手泄压');
+    expect(view.badge).toBe('赤線警告');
+    expect(view.detail).toContain('赤線:2');
+    expect(view.detail).toContain('テンション解放');
     expect(view.progressPct).toBe(30);
   });
 
@@ -74,7 +74,7 @@ describe('buildIslandLiveActivity', () => {
     );
     expect(timeoutView.danger).toBe(false);
     expect(timeoutView.kind).toBe('recovery');
-    expect(timeoutView.badge).toBe('收线结束');
+    expect(timeoutView.badge).toBe('巻上終了');
 
     const caughtView = buildIslandLiveActivity(
       {
@@ -98,7 +98,7 @@ describe('buildIslandLiveActivity', () => {
     );
     expect(caughtView.danger).toBe(false);
     expect(caughtView.kind).toBe('reel_safe');
-    expect(caughtView.badge).toBe('已上鱼');
+    expect(caughtView.badge).toBe('釣上成功');
     expect(caughtView.progressPct).toBe(100);
   });
 
@@ -121,7 +121,7 @@ describe('buildIslandLiveActivity', () => {
     );
 
     expect(view.kind).toBe('bite');
-    expect(view.badge).toBe('已咬钩!');
+    expect(view.badge).toBe('ヒット!');
     expect(view.detail).toContain('cc=0.91');
     expect(view.progressPct).toBe(100);
   });
@@ -151,8 +151,8 @@ describe('buildIslandLiveActivity', () => {
     );
 
     expect(view.kind).toBe('patrol');
-    expect(view.badge).toBe('沿岸巡逻');
-    expect(view.detail).toContain('右海疾跑');
+    expect(view.badge).toBe('海岸巡回');
+    expect(view.detail).toContain('右海ダッシュ');
     expect(view.detail).toContain('海面 72%');
   });
 
@@ -182,7 +182,7 @@ describe('buildIslandLiveActivity', () => {
     );
 
     expect(view.kind).toBe('aiming');
-    expect(view.badge).toBe('闭环瞄准');
+    expect(view.badge).toBe('エイム調整');
     expect(view.detail).toContain('金影');
     expect(view.detail).toContain('(840,512)');
   });
@@ -201,7 +201,7 @@ describe('buildIslandLiveActivity', () => {
     );
 
     expect(view.kind).toBe('idle');
-    expect(view.badge).toBe('待机中');
+    expect(view.badge).toBe('待機中');
     expect(isSameIslandLiveActivity(view, { ...view })).toBe(true);
   });
 
