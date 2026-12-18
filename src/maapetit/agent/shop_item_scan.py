@@ -44,6 +44,7 @@ from maapetit.agent.aggregator_publish import (
     publish_shop_items,
 )
 from maapetit.agent.task_control import TaskStopped
+from maapetit.agent.ja_item_catalog import normalize_ja_shop_item_to_chs
 
 ROOT = app_root()
 DEFAULT_HISTORY_DIR = "config/shop_item_scan"
@@ -329,7 +330,10 @@ class ShopItemScanRunner:
 
     def _remember_candidate(self, value: Any) -> None:
         """候选入缓存并按出现顺序去重，同时在后台立即启动目录校验。"""
-        text = str(value).strip()
+        raw = str(value).strip()
+        if not raw or raw in IGNORED_RECOGNITION_TEXTS:
+            return
+        text = normalize_ja_shop_item_to_chs(raw)
         if (
             not text
             or text in self._pending_seen

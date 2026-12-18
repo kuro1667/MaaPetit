@@ -1,5 +1,6 @@
 """Cooking exploration: recipe result."""
 from .action.recipe_hint import recipe_key
+from .ja_item_catalog import CHS_TO_JA_RECIPE, recipe_title_matches
 
 
 def skip_cutscene(rt, vision, frame):
@@ -18,14 +19,24 @@ def result_page(vision, frame, texts, name):
         return "获得物品", reward.click_point, False
     if vision.detect_cook_button(frame) or vision.detect_explore_button(frame):
         return None
-    if "探索成功" in texts(frame, (28, 26, 190, 65)):
+    heading = "".join(texts(frame, (28, 26, 190, 65)))
+    if any(token in heading for token in ("探索成功", "レシピ発見", "新レシピ", "料理成功", "探索完了")):
         title = "".join(texts(frame, (129, 156, 309, 47)))
-        return "探索成功", (970, 420), recipe_key(name) == title
+        key = recipe_key(name)
+        return "探索成功", (970, 420), (key == title or recipe_title_matches(key, title))
     message = "".join(texts(frame, (352, 539, 575, 50)))
     if "第一次做出" in message and message.partition("第一次做出")[2] != recipe_key(name) + "了":
         return "非预期料理", (640, 610), False
     if "第一次做出" in message:
         return "首次制作", (640, 610), True
+    if any(token in message for token in ("初めて作", "はじめて作")):
+        key = recipe_key(name)
+        ja_name = CHS_TO_JA_RECIPE.get(key) or CHS_TO_JA_RECIPE.get(name) or ""
+        matched = (
+            (bool(ja_name) and (ja_name in message or ja_name.replace("・", "") in message.replace("・", "")))
+            or (key in message)
+        )
+        return ("首次制作" if matched else "非预期料理"), (640, 610), matched
     return None
 
 
